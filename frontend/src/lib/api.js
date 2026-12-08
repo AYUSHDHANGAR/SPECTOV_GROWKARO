@@ -1,12 +1,79 @@
-const API_BASE = process.env.NEXT_PUBLIC_API_BASE_URL ?? "http://localhost:8000";
+import { handleStandaloneApi } from "./standalone-backend.js";
+
+const ENV_API_BASE = (process.env.NEXT_PUBLIC_API_BASE_URL || "").trim().replace(/\/+$/, "");
 const SESSION_KEY = "neuroroute.session";
+
+let _resolvedTransport = null; // { mode: "direct" | "proxy" | "standalone", base: string }
+
+function isLocalHostname(host) {
+  return !host || host === "localhost" || host === "127.0.0.1" || host === "[::1]";
+}
+
+async function resolveTransport() {
+  if (typeof window === "undefined") {
+    return { mode: "direct", base: ENV_API_BASE || "http://localhost:8000" };
+  }
+  if (_resolvedTransport) return _resolvedTransport;
+
+  const currentHost = window.location.hostname;
+  const envIsLocal = !ENV_API_BASE || ENV_API_BASE.includes("localhost") || ENV_API_BASE.includes("127.0.0.1");
+
+  // Explicit remote public backend configured via NEXT_PUBLIC_API_BASE_URL
+  if (ENV_API_BASE && !envIsLocal) {
+    _resolvedTransport = { mode: "direct", base: ENV_API_BASE };
+    return _resolvedTransport;
+  }
+
+  // Running locally (http://localhost:3000) -> check FastAPI at localhost:8000; fall back gracefully if backend stopped
+  if (isLocalHostname(currentHost)) {
+    const localBase = ENV_API_BASE || "http://localhost:8000";
+    try {
+      const ping = await fetch(`${localBase}/health`, { method: "GET" });
+      if (ping.ok) {
+        _resolvedTransport = { mode: "direct", base: localBase };
+        return _resolvedTransport;
+      }
+    } catch {
+      // If local uvicorn isn't running, fall through to standalone mode smoothly
+    }
+    _resolvedTransport = { mode: "standalone", base: "" };
+    return _resolvedTransport;
+  }
+
+  // Deployed web host (e.g. *.vercel.app): check same-origin Next.js proxy (/api/v1/health), else use standalone engine
+  try {
+    const res = await fetch("/api/v1/health", { cache: "no-store" });
+    if (res.ok) {
+      const info = await res.json();
+      if (info?.proxy_active) {
+        _resolvedTransport = { mode: "proxy", base: "" };
+        return _resolvedTransport;
+      }
+    }
+  } catch {
+    // Use standalone cleanly if health probe fails
+  }
+
+  _resolvedTransport = { mode: "standalone", base: "" };
+  return _resolvedTransport;
+}
 
 export function resolveAssetUrl(url) {
   if (!url) return "";
   if (url.startsWith("http://") || url.startsWith("https://") || url.startsWith("data:") || url.startsWith("blob:")) {
     return url;
   }
-  return `${API_BASE}${url.startsWith("/") ? url : `/${url}`}`;
+  const normalized = url.startsWith("/") ? url : `/${url}`;
+  if (_resolvedTransport?.mode === "direct") {
+    return `${_resolvedTransport.base}${normalized}`;
+  }
+  if (_resolvedTransport?.mode === "proxy") {
+    return normalized;
+  }
+  if (typeof window !== "undefined" && isLocalHostname(window.location.hostname)) {
+    return `${ENV_API_BASE || "http://localhost:8000"}${normalized}`;
+  }
+  return normalized;
 }
 
 export function getSession() {
@@ -42,10 +109,26 @@ export async function apiRequest(path, options = {}) {
   if (session?.access_token) {
     headers.Authorization = `Bearer ${session.access_token}`;
   }
-  const resp = await fetch(`${API_BASE}${path}`, {
-    ...options,
-    headers,
-  });
+
+  const transport = await resolveTransport();
+  if (transport.mode === "standalone") {
+    return handleStandaloneApi(path, { ...options, headers });
+  }
+
+  let resp;
+  try {
+    resp = await fetch(`${transport.base}${path}`, {
+      ...options,
+      headers,
+    });
+  } catch (err) {
+    // If direct/proxied server is unreachable mid-session, fall back seamlessly on non-local deployments
+    if (typeof window !== "undefined" && !isLocalHostname(window.location.hostname)) {
+      _resolvedTransport = { mode: "standalone", base: "" };
+      return handleStandaloneApi(path, { ...options, headers });
+    }
+    throw err;
+  }
   const isJson = (resp.headers.get("content-type") || "").includes("application/json");
   const data = isJson ? await resp.json() : await resp.blob();
   if (!resp.ok) {

@@ -113,7 +113,7 @@ export default function LoginPage() {
               className="inline-flex items-center justify-center gap-2 rounded-lg border border-limeSignal/30 bg-limeSignal/10 px-4 py-2.5 text-xs font-black text-limeSignal hover:bg-limeSignal/20"
             >
               <Sparkles className="h-3.5 w-3.5" />
-              Fill Local Dev Demo Admin
+              Fill Demo Admin Credentials
             </button>
             {message && (
               <p
