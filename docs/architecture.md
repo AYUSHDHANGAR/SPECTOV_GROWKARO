@@ -27,7 +27,7 @@ NeuroRoute evolves GrowKaro's static Multi-Armed Bandit ad-optimization core int
                                     | SQLAlchemy 2.x (Numeric Precision)
 +-----------------------------------v-----------------------------------+
 | Supabase PostgreSQL (or SQLite WAL local dev)                         |
-| - 16 Normalized Tables + RLS Policies + PL/pgSQL reserve_budget()     |
+| - 18 Normalized Tables + RLS Policies + PL/pgSQL reserve_budget() |
 +-----------------------------------------------------------------------+
 ```
 

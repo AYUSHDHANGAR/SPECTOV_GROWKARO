@@ -189,21 +189,21 @@ async def execute_dynamic_computational_graph(
     tool_output: dict[str, Any] | None = None
     multimodal_summary = ""
 
-    if any(n.node_id == "multimodal" for n in plan.nodes):
+    if any(n.node_id == "vision" for n in plan.nodes):
         mod_cost = 0.0008
         mod_lat = 135.0
         total_actual += to_money(mod_cost)
         total_latency += mod_lat
-        multimodal_summary = f"vision={assessment.needs_vision}, audio={assessment.needs_audio}"
+        multimodal_summary = f"vision={assessment.needs_vision}"
         trace.append(
             {
-                "node_id": "multimodal",
-                "component": "VisionAudioProcessor",
+                "node_id": "vision",
+                "component": "VisualProcessor",
                 "hop": 0,
                 "latency_ms": mod_lat,
                 "cost_usd": mod_cost,
                 "status": "completed",
-                "output": f"Extracted multimodal features ({multimodal_summary})",
+                "output": f"Extracted visual features ({multimodal_summary})",
             }
         )
 

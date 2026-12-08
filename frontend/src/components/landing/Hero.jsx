@@ -25,7 +25,7 @@ const protectedLinks = [
   { href: "/live-routing", label: "Live Routing" },
   { href: "/live-ad-feed", label: "Live Ad Feed" },
   { href: "/budget-management", label: "Budgets" },
-  { href: "/promotor-guide", label: "Promoter Guide" },
+  { href: "/promoter-guide", label: "Promoter Guide" },
   { href: "/ad-creation", label: "Ad Creation" },
   { href: "/admin", label: "Admin" },
 ];

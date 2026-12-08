@@ -535,7 +535,7 @@ function LiveRoutingContent() {
                 <div className="mt-3 grid gap-2 sm:grid-cols-4 lg:grid-cols-7">
                   {[
                     { key: "complexity_estimator", label: "1. Complexity Est.", active: true },
-                    { key: "vision_audio", label: "2. Visual Processing", active: Boolean(response.graph_execution.assessment?.needs_vision) },
+                    { key: "vision", label: "2. Visual Processing", active: Boolean(response.graph_execution.assessment?.needs_vision) },
                     { key: "rag_retriever", label: "3. TF-IDF RAG", active: Boolean(response.graph_execution.assessment?.needs_retrieval) },
                     { key: "external_tool", label: "4. AST / ROI Tool", active: Boolean(response.graph_execution.assessment?.needs_tool) },
                     { key: "model", label: `5. Model (${response.graph_execution.plan?.primary_model_tier || "small"})`, active: true },

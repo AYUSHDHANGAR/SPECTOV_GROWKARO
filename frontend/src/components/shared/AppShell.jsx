@@ -28,7 +28,7 @@ const navigation = [
   { href: "/live-ad-feed", label: "Live Ad Feed", icon: ImageIcon },
   { href: "/budget-management", label: "Budgets", icon: Wallet },
   { href: "/dashboard", label: "Dashboard", icon: Activity },
-  { href: "/promotor-guide", label: "Promoter Guide", icon: Megaphone },
+  { href: "/promoter-guide", label: "Promoter Guide", icon: Megaphone },
   { href: "/ad-creation", label: "Ad Creation", icon: Wand2 },
   { href: "/admin", label: "Admin", icon: Shield },
 ];

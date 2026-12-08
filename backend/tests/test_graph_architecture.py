@@ -38,7 +38,7 @@ def test_complexity_estimator_and_dynamic_graph_tiers() -> None:
     assert mod_plan.primary_model_tier == "medium"
     assert {"rag_retriever", "external_tool", "model"} <= mod_types
 
-    # 3. High-risk Multimodal request -> Vision + RAG + Tool + Reasoning + Verifier
+    # 3. High-risk Visual request -> Vision + RAG + Tool + Reasoning + Verifier
     high_a = est.assess(
         "According to policy guidelines, audit financial chart anomaly and prove safety for spend=100 revenue=300.",
         modalities=["vision"],
@@ -48,7 +48,7 @@ def test_complexity_estimator_and_dynamic_graph_tiers() -> None:
     high_types = {n.component_type for n in high_plan.nodes}
     assert high_a.tier == "high_risk"
     assert high_plan.primary_model_tier == "reasoning"
-    assert {"vision_audio", "rag_retriever", "external_tool", "model", "verifier"} <= high_types
+    assert {"vision", "rag_retriever", "external_tool", "model", "verifier"} <= high_types
 
 
 def test_confidence_estimator_triggers_escalation_on_mismatch() -> None:

@@ -11,7 +11,6 @@ class ComplexityAssessment:
     tier: str  # "easy" | "moderate" | "high_risk"
     needs_retrieval: bool
     needs_vision: bool
-    needs_audio: bool
     needs_tool: bool
     needs_verification: bool
     risk_level: str
@@ -24,7 +23,6 @@ class ComplexityAssessment:
             "tier": self.tier,
             "needs_retrieval": self.needs_retrieval,
             "needs_vision": self.needs_vision,
-            "needs_audio": self.needs_audio,
             "needs_tool": self.needs_tool,
             "needs_verification": self.needs_verification,
             "risk_level": self.risk_level,
@@ -36,7 +34,7 @@ class ComplexityAssessment:
 @dataclass(frozen=True)
 class GraphNode:
     node_id: str
-    component_type: str  # "complexity_estimator" | "vision_audio" | "rag_retriever" | "external_tool" | "model" | "verifier"
+    component_type: str  # "complexity_estimator" | "vision" | "rag_retriever" | "external_tool" | "model" | "verifier"
     label: str
     model_tier: str | None = None
     estimated_cost: float = 0.0
@@ -101,13 +99,10 @@ class ComplexityEstimator:
         mods = {m.lower().strip() for m in (modalities or ctx.get("modalities") or [])}
         reasons: list[str] = []
 
-        # Modality checks
+        # Modality check (Visual banners / charts / screenshots)
         needs_vision = bool("vision" in mods or "image" in mods or any(k in lower for k in ("image", "screenshot", "chart", "diagram", "photo")))
-        needs_audio = bool("audio" in mods or any(k in lower for k in ("audio", "transcript", "speech", "voice")))
         if needs_vision:
-            reasons.append("Vision/image processing requested")
-        if needs_audio:
-            reasons.append("Audio/speech processing requested")
+            reasons.append("Visual processing requested")
 
         # Tool check (arithmetic, ROI/CTR formula, JSON block, explicit flag)
         has_math_expr = bool(re.search(r"\d+(?:\.\d+)?\s*[+\-*/%]\s*\d+", prompt))
@@ -137,7 +132,7 @@ class ComplexityEstimator:
                 base_score += 0.12
             if needs_tool:
                 base_score += 0.10
-            if needs_vision or needs_audio:
+            if needs_vision:
                 base_score += 0.15
 
         domain = str(ctx.get("domain", "general")).lower()
@@ -149,7 +144,7 @@ class ComplexityEstimator:
         score = min(0.99, max(0.05, base_score))
         needs_verification = bool(resolved_risk == "high" or score >= 0.70 or ctx.get("requires_verification", False))
 
-        if score < 0.35 and not needs_retrieval and not needs_vision and not needs_audio and not needs_verification:
+        if score < 0.35 and not needs_retrieval and not needs_vision and not needs_verification:
             tier = "easy"
             budget_cap = min(remaining_budget, 0.005)
             reasons.append("Easy direct pathway sufficient (~120 ms)")
@@ -167,7 +162,6 @@ class ComplexityEstimator:
             tier=tier,
             needs_retrieval=needs_retrieval,
             needs_vision=needs_vision,
-            needs_audio=needs_audio,
             needs_tool=needs_tool,
             needs_verification=needs_verification,
             risk_level=resolved_risk,
@@ -199,19 +193,18 @@ class ComputationalGraphPlanner:
         upstream_ids: list[str] = ["complexity"]
         pre_nodes: list[str] = []
 
-        if assessment.needs_vision or assessment.needs_audio:
-            mod_label = "Vision + Audio Encoder" if (assessment.needs_vision and assessment.needs_audio) else ("Vision Encoder" if assessment.needs_vision else "Audio Transcriber")
+        if assessment.needs_vision:
             nodes.append(
                 GraphNode(
-                    node_id="multimodal",
-                    component_type="vision_audio",
-                    label=mod_label,
+                    node_id="vision",
+                    component_type="vision",
+                    label="Visual Encoder",
                     estimated_cost=0.0008,
                     estimated_latency_ms=140.0,
                 )
             )
-            edges.append(("complexity", "multimodal"))
-            pre_nodes.append("multimodal")
+            edges.append(("complexity", "vision"))
+            pre_nodes.append("vision")
 
         if assessment.needs_retrieval:
             nodes.append(
