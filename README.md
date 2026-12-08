@@ -12,7 +12,7 @@
 
 ## 1. What Is GrowKaro? (Core Mission & Problem Statement 1)
 
-**Original Capstone Origin:** *GrowKaro: AI-Powered Web Advertisement Optimization and Selection System* (Department of Computer Science & Engineering, **G.L. Bajaj Group of Institutions, Mathura**, Session 2026–27 — Group 8: `Ayush Dhangar`, `Aman Saini`, `Raghuvendra Tiwari`, `Gajendra Kumar`, supervised by `Er. Anurag Kumar Singh`).
+**Project Author & Sole Creator:** **Ayush Dhangar** (`SPECTOV_GROWKARO` / Original **GrowKaro** AI-Powered Web Advertisement Optimization & Selection System).
 
 ### Problem Statement 1: Why Digital Advertisers Waste Spend
 In traditional online advertising, marketers evaluate competing ads (`Ad 1` … `Ad 10`) using **static A/B testing**, locking traffic and spend into an equal uniform split ($1/K = 10\%$ per ad across 10 ads). Even after clear winning creatives emerge, losing ads continue consuming impressions throughout the entire test horizon — causing **linear $O(T)$ cumulative regret** (`1,444` missed clicks over `10,000` rounds, stagnating at `12.51%` CTR).
