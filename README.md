@@ -5,6 +5,11 @@
 <p><i>Stop wasting campaign budget on losing ads — and stop wasting expensive AI models on simple queries.</i></p>
 
 <p>
+  <a href="YOUR_VERCEL_LIVE_URL_HERE"><b>🌐 Live App (Vercel) — Add Link</b></a> ·
+  <a href="YOUR_YOUTUBE_VIDEO_LINK_HERE"><b>🎥 Demo Video (YouTube) — Add Link</b></a> ·
+  <a href="docs/GROWKARO_NeuroRoute_Pitch_Deck.pptx"><b>📊 10-Slide Pitch PPT</b></a>
+</p>
+<p>
   <a href="#-how-the-live-system-works"><b>Live System</b></a> ·
   <a href="#-how-the-static-system-works"><b>Static System</b></a> ·
   <a href="#-real-example-coca-cola-10-ad-campaign"><b>Coca-Cola Example</b></a> ·
@@ -23,7 +28,8 @@
 
 ![GROWKARO x NeuroRoute End-to-End Architecture](docs/architecture_live_ad_routing.png)
 
-> **Sole Creator & Author:** **Ayush Dhangar** (`SPECTOV_GROWKARO`)
+> **Sole Creator & Author:** **Ayush Dhangar** (`SPECTOV_GROWKARO`)  
+> **🌐 Live App (Vercel):** `ADD_YOUR_VERCEL_URL_HERE` &nbsp;|&nbsp; **🎥 YouTube Walkthrough:** `ADD_YOUR_YOUTUBE_URL_HERE` &nbsp;|&nbsp; **📊 Deck:** [`GROWKARO_NeuroRoute_Pitch_Deck.pptx`](docs/GROWKARO_NeuroRoute_Pitch_Deck.pptx)
 
 ---
 
@@ -148,6 +154,8 @@ Source: [`run_self_optimizing_graph_benchmark`](backend/app/ml/simulation.py)
 ---
 
 ## 🏗️ Architecture & Supabase Database
+
+![Full-Stack System & Cloud Deployment Architecture](docs/architecture_system_stack.png)
 
 ### Tech Stack
 * **Frontend:** Next.js 15, React 19, Tailwind CSS, Recharts, Lucide Icons
