@@ -1,0 +1,265 @@
+{
+  "static_growkaro_10k_replay": {
+    "thompson_sampling": {
+      "execution_mode": "historical_replay",
+      "ctr_pct": 61.64,
+      "total_reward": 6164.0,
+      "regret": 35.0,
+      "best_ad": "Ad 10",
+      "convergence_round": 250
+    },
+    "ucb": {
+      "execution_mode": "historical_replay",
+      "ctr_pct": 61.24,
+      "total_reward": 6124.0,
+      "regret": 75.0,
+      "best_ad": "Ad 10",
+      "convergence_round": 276
+    },
+    "epsilon_greedy": {
+      "execution_mode": "historical_replay",
+      "ctr_pct": 57.39,
+      "total_reward": 5739.0,
+      "regret": 460.0,
+      "best_ad": "Ad 10",
+      "convergence_round": 250
+    },
+    "softmax": {
+      "execution_mode": "historical_replay",
+      "ctr_pct": 59.09,
+      "total_reward": 5909.0,
+      "regret": 290.0,
+      "best_ad": "Ad 10",
+      "convergence_round": 250
+    },
+    "random_baseline": {
+      "execution_mode": "historical_replay",
+      "ctr_pct": 18.17,
+      "total_reward": 1817.0,
+      "regret": 4382.0,
+      "best_ad": "Ad 5",
+      "convergence_round": null
+    },
+    "fixed_route": {
+      "execution_mode": "historical_replay",
+      "ctr_pct": 17.03,
+      "total_reward": 1703.0,
+      "regret": 4496.0,
+      "best_ad": "Ad 1",
+      "convergence_round": 250
+    }
+  },
+  "synthetic_inference_routing_benchmark": {
+    "execution_mode": "synthetic_simulation",
+    "rounds": 400,
+    "budget_limit_usd": 5.0,
+    "seed": 42,
+    "strategies": [
+      {
+        "strategy": "always_small",
+        "execution_mode": "synthetic_simulation",
+        "rounds": 400,
+        "avg_quality": 0.5411,
+        "avg_latency_ms": 280.76,
+        "total_cost_usd": 0.48,
+        "cost_per_success_usd": 0.001622,
+        "success_rate": 0.74,
+        "failure_rate": 0.26,
+        "budget_utilization": 0.096,
+        "cumulative_reward": 44.9779,
+        "cumulative_regret": 139.0454,
+        "route_counts": {
+          "route-a-small": 400,
+          "route-b-rag": 0,
+          "route-c-reasoning": 0,
+          "route-d-verified": 0
+        }
+      },
+      {
+        "strategy": "always_large",
+        "execution_mode": "synthetic_simulation",
+        "rounds": 400,
+        "avg_quality": 0.8554,
+        "avg_latency_ms": 1654.47,
+        "total_cost_usd": 4.8,
+        "cost_per_success_usd": 0.012,
+        "success_rate": 1.0,
+        "failure_rate": 0.0,
+        "budget_utilization": 0.96,
+        "cumulative_reward": 161.2711,
+        "cumulative_regret": 23.018,
+        "route_counts": {
+          "route-a-small": 0,
+          "route-b-rag": 0,
+          "route-c-reasoning": 400,
+          "route-d-verified": 0
+        }
+      },
+      {
+        "strategy": "fixed_rag",
+        "execution_mode": "synthetic_simulation",
+        "rounds": 400,
+        "avg_quality": 0.769,
+        "avg_latency_ms": 762.06,
+        "total_cost_usd": 1.8,
+        "cost_per_success_usd": 0.0045,
+        "success_rate": 1.0,
+        "failure_rate": 0.0,
+        "budget_utilization": 0.36,
+        "cumulative_reward": 165.9232,
+        "cumulative_regret": 18.2037,
+        "route_counts": {
+          "route-a-small": 0,
+          "route-b-rag": 400,
+          "route-c-reasoning": 0,
+          "route-d-verified": 0
+        }
+      },
+      {
+        "strategy": "random_routing",
+        "execution_mode": "synthetic_simulation",
+        "rounds": 400,
+        "avg_quality": 0.7751,
+        "avg_latency_ms": 1235.61,
+        "total_cost_usd": 3.7086,
+        "cost_per_success_usd": 0.010023,
+        "success_rate": 0.925,
+        "failure_rate": 0.075,
+        "budget_utilization": 0.7417,
+        "cumulative_reward": 130.9186,
+        "cumulative_regret": 53.2036,
+        "route_counts": {
+          "route-a-small": 108,
+          "route-b-rag": 101,
+          "route-c-reasoning": 80,
+          "route-d-verified": 111
+        }
+      },
+      {
+        "strategy": "rule_based",
+        "execution_mode": "synthetic_simulation",
+        "rounds": 400,
+        "avg_quality": 0.8724,
+        "avg_latency_ms": 1073.59,
+        "total_cost_usd": 3.0678,
+        "cost_per_success_usd": 0.00767,
+        "success_rate": 1.0,
+        "failure_rate": 0.0,
+        "budget_utilization": 0.6136,
+        "cumulative_reward": 181.0114,
+        "cumulative_regret": 3.2773,
+        "route_counts": {
+          "route-a-small": 109,
+          "route-b-rag": 142,
+          "route-c-reasoning": 81,
+          "route-d-verified": 68
+        }
+      },
+      {
+        "strategy": "contextual_thompson_sampling",
+        "execution_mode": "synthetic_simulation",
+        "rounds": 400,
+        "avg_quality": 0.8552,
+        "avg_latency_ms": 1438.61,
+        "total_cost_usd": 4.3395,
+        "cost_per_success_usd": 0.010876,
+        "success_rate": 0.9975,
+        "failure_rate": 0.0025,
+        "budget_utilization": 0.8679,
+        "cumulative_reward": 164.9897,
+        "cumulative_regret": 19.237,
+        "route_counts": {
+          "route-a-small": 35,
+          "route-b-rag": 128,
+          "route-c-reasoning": 120,
+          "route-d-verified": 117
+        }
+      },
+      {
+        "strategy": "linucb",
+        "execution_mode": "synthetic_simulation",
+        "rounds": 400,
+        "avg_quality": 0.8675,
+        "avg_latency_ms": 1295.92,
+        "total_cost_usd": 3.8061,
+        "cost_per_success_usd": 0.009539,
+        "success_rate": 0.9975,
+        "failure_rate": 0.0025,
+        "budget_utilization": 0.7612,
+        "cumulative_reward": 172.3287,
+        "cumulative_regret": 11.889,
+        "route_counts": {
+          "route-a-small": 58,
+          "route-b-rag": 135,
+          "route-c-reasoning": 121,
+          "route-d-verified": 86
+        }
+      }
+    ]
+  },
+  "self_optimizing_graph_benchmark": {
+    "execution_mode": "synthetic_simulation",
+    "rounds": 300,
+    "budget_limit_usd": 3.0,
+    "seed": 42,
+    "reward_lift_over_best_fixed_pct": 5.27,
+    "pipelines": [
+      {
+        "pipeline": "fixed_small_only",
+        "execution_mode": "synthetic_simulation",
+        "rounds": 300,
+        "avg_quality": 0.5802,
+        "avg_latency_ms": 120.0,
+        "total_cost_usd": 0.36,
+        "cost_per_success_usd": 0.002416,
+        "success_rate": 0.4967,
+        "budget_utilization": 0.12,
+        "escalation_rate_pct": 0.0,
+        "early_termination_pct": 100.0,
+        "cumulative_reward": 2.7569
+      },
+      {
+        "pipeline": "fixed_medium_rag",
+        "execution_mode": "synthetic_simulation",
+        "rounds": 300,
+        "avg_quality": 0.8359,
+        "avg_latency_ms": 600.0,
+        "total_cost_usd": 1.41,
+        "cost_per_success_usd": 0.0047,
+        "success_rate": 1.0,
+        "budget_utilization": 0.47,
+        "escalation_rate_pct": 0.0,
+        "early_termination_pct": 0.0,
+        "cumulative_reward": 138.0793
+      },
+      {
+        "pipeline": "fixed_large_verified",
+        "execution_mode": "synthetic_simulation",
+        "rounds": 300,
+        "avg_quality": 0.4805,
+        "avg_latency_ms": 1282.35,
+        "total_cost_usd": 2.9835,
+        "cost_per_success_usd": 0.0195,
+        "success_rate": 0.51,
+        "budget_utilization": 0.9945,
+        "escalation_rate_pct": 0.0,
+        "early_termination_pct": 0.0,
+        "cumulative_reward": -61.1528
+      },
+      {
+        "pipeline": "neuroroute_self_optimizing_graph",
+        "execution_mode": "synthetic_simulation",
+        "rounds": 300,
+        "avg_quality": 0.9034,
+        "avg_latency_ms": 811.83,
+        "total_cost_usd": 2.0318,
+        "cost_per_success_usd": 0.006773,
+        "success_rate": 1.0,
+        "budget_utilization": 0.6773,
+        "escalation_rate_pct": 5.67,
+        "early_termination_pct": 94.33,
+        "cumulative_reward": 145.3591
+      }
+    ]
+  }
+}
