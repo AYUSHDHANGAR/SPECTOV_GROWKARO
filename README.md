@@ -186,3 +186,131 @@ npm run build
 2. **`0:45 – 2:10` NeuroRoute Self-Optimizing Graph (`/live-routing`)**: Run an **Easy** query (small model, RAG/Tool/Verifier bypassed), a **Moderate + AST/ROI** query (`346.0` / `230% ROI`), and an **Auto-Escalation** query (`confidence < 0.96` escalating hop-by-hop across `route-a-small` → `route-b-rag` → `route-c-reasoning`), then inspect `/optimization`'s `+5.27%` cumulative reward lift vs fixed pipelines.
 3. **`2:10 – 4:00` Live Website Ad Optimization (`/live-ad-feed`)**: Upload **5–10 ad images** (or click **Load 6 Ready-Made Ad Banners**), show **Phase 1: Initial A/B Equal Split**, click **Click Ad (+1 Conversion)** manually, then click **Simulate 100 Visitors** → watch transition to **Phase 2: Live RL (`thompson_sampling`)**, show **Top-1 Winner Spotlight & Utilized Budget**, click **Auto-Promote Top 3 (85% Budget)**, switch live engine to **UCB1**, and export **Word / TSV** report.
 4. **`4:00 – 5:00` GrowKaro RL & Multi-Tenant Proof (`/results`, `/budget-management`, `/admin`)**: Highlight **26.17% Thompson CTR vs 12.51% A/B** (`10k × 10` dataset), INR/USD guardrailed splits, and strict organization isolation (`17/17` pytest passing, Supabase RLS).
+
+---
+
+## 11. Problem Statement 1: What Is GrowKaro & The Static Reinforcement Learning Engine
+
+**Original Capstone Origin:** Evolved from *GrowKaro: AI-Powered Web Advertisement Optimization and Selection System* (Department of Computer Science & Engineering, **G.L. Bajaj Group of Institutions, Mathura**, Session 2026–27 — Group 8: `Ayush Dhangar`, `Aman Saini`, `Raghuvendra Tiwari`, `Gajendra Kumar`, supervised by `Er. Anurag Kumar Singh`).
+
+### Why Problem Statement 1 Exists
+Digital ad teams commonly evaluate creatives (`Ad 1` … `Ad 10`) using **Traditional A/B Testing**, which keeps splitting impressions uniformly ($1 / K = 10\%$ per ad) across an entire test horizon. Even after clear winners emerge, losing ads continue consuming expensive impressions, creating **linear $O(T)$ cumulative regret** (`1,444` lost clicks over `10,000` rounds).
+
+GrowKaro reformulates web ad selection as a **Multi-Armed Bandit (Reinforcement Learning)** sequential decision problem over a binary click matrix (`reward ∈ {0, 1}`, [`advertisement_ctr_binary.csv`](experiments/datasets/advertisement_ctr_binary.csv)), implemented in both [`simulation.py`](backend/app/ml/simulation.py) and [`bandit-algorithms.js`](frontend/src/lib/bandit-algorithms.js).
+
+### Reinforcement Learning Models Implemented & Compared
+| Model Class / Implementation | Mathematical Policy | Measured CTR (`10k × 10`) | Convergence & Regret | Operational Role in System |
+| :--- | :--- | :---: | :---: | :--- |
+| **`StaticThompsonSamplingModel` / `OnlineThompsonSamplingPolicy`** | Samples $\theta_i \sim \text{Beta}(1 + S_i,\; 1 + N_i - S_i)$, picks $\arg\max_i \theta_i$ | **`26.17%`** (`2,617` clicks) | Round **`184`** · Regret **`78`** | Primary Bayesian engine for fast click exploitation & Phase-2 live banner allocation |
+| **`StaticUCBModel` / `OnlineUCBPolicy`** | $\text{UCB}_i = \bar{r}_i + \sqrt{\frac{1.5 \ln(n+1)}{N_i}}$ | `21.78%` (`2,178` clicks) | Round `342` · Regret `517` | Deterministic uncertainty-aware exploration without random draws |
+| **`StaticEpsilonGreedyModel` ($\varepsilon = 0.1$)** | Explores uniformly with $P=0.1$; picks $\arg\max_i \bar{r}_i$ with $P=0.9$ | `20.37%` (`2,037` clicks) | Round `510` · Regret `658` | Classic baseline RL showing fixed exploration tax |
+| **`StaticSoftmaxModel` ($\tau = 0.15$)** | $P(i) = \frac{\exp((\bar{r}_i - \max_j \bar{r}_j)/\tau)}{\sum_k \exp((\bar{r}_k - \max_j \bar{r}_j)/\tau)}$ | `16.66%` (`1,666` clicks) | Round `780` · Regret `1,029` | Smooth temperature-scaled probability allocation |
+| **`ContextualThompsonSamplingPolicy` & `LinUCBPolicy`** | Models expected reward given normalized request features ($x \in \mathbb{R}^d$) with uncertainty ellipsoids | Context-adaptive | Continuous online adaptation | Powers NeuroRoute inference routing (`/live-routing`) & contextual ad delivery |
+| **`StaticRandomBaselineModel` / Traditional A/B** | Fixed equal $1/K$ traffic allocation (`10%` each across 10 ads) | `12.51%` (`1,251` clicks) | Never adapts · Regret `1,444` | Control baseline & Phase-1 initial unbiased warmup only |
+
+---
+
+## 12. How Budget Allocation Works (Static Weighting + Live Guardrailed Optimizer)
+
+GROWKARO × NeuroRoute governs ad spend and AI compute budget across **two complementary engines**:
+
+```mermaid
+flowchart LR
+    A["Budget Allocation Input"] --> B{"Optimization Mode"}
+    B -->|"Static CSV Mode"| C["Empirical CTR and Rank from CSV"]
+    C --> D["compute_rank_budget_allocation (6 RL Modes)"]
+    D --> E["Normalized 100pct Campaign Split"]
+    B -->|"Live RL Mode"| F["Phase 1 Equal AB then Phase 2 RL Posteriors"]
+    F --> G["BudgetAllocationOptimizer (5pct Floor, 75pct Cap, 20pct Step)"]
+    G --> H["Exact Decimal 100.0000 Split or Top-3 85pct Promote"]
+    H --> I["budget_service Reserve and Settle Ledger"]
+```
+
+### A. Static Campaign Budget Formulas (`/budget-management`, [`dataset_service.py`](backend/app/services/dataset_service.py))
+Given `k` ranked ads (`rank = 0` for Rank 1 down to `k - 1`) and empirical CTR `ctr_pct`, `compute_rank_budget_allocation()` computes raw weights across 6 strategies before normalizing to `100%`:
+* **Thompson Sampling:** $\text{raw}_i = (\text{ctr\_pct}_i)^{1.8} \times (k - \text{rank}_i)^{1.5}$ *(heavily concentrates spend behind statistically superior creatives)*
+* **UCB1:** $\text{raw}_i = \text{ctr\_pct}_i \times (k - \text{rank}_i)$
+* **Epsilon-Greedy:** `9.0` for Rank 1 (`rank == 0`), `1.0 / max(1, k - 1)` for all remaining arms
+* **Softmax:** $\text{raw}_i = \exp(\min(\text{ctr\_pct}_i / 2.0,\; 20.0))$
+* **Rank-Weighted:** $\text{raw}_i = k - \text{rank}_i$
+* **Traditional A/B:** $\text{raw}_i = 1.0$ *(uniform `100% / k` baseline)*
+
+### B. Live Online Guardrails & Atomic Double-Entry Ledger ([`budget_optimizer.py`](backend/app/ml/budget_optimizer.py), [`budget_service.py`](backend/app/services/budget_service.py))
+1. **Safety Bounds & Anti-Whip Damping:** `BudgetAllocationOptimizer.compute_candidate_allocation()` clamps every active banner/route share within **`[min_exploration_pct = 5%, max_route_allocation_pct = 75%]`** so starved arms can recover and winning arms never risk total single-creative concentration. Rebalance updates are damped by **`max_step_delta_pct = 20.0%`** per step and quantized cleanly to **`Decimal("100.0000")`**.
+2. **One-Click Top-3 Promotion (`/live-ad-feed`):** Operators can promote the top `3` banners to an **`85%` focused budget pool** while reserving **`15%`** for exploration across remaining creatives.
+3. **Zero-Overspend Atomic Accounting (`reserve_budget` → `settle_budget`):** Every request and multi-hop escalation (`step_tag`: `init`, `esc1`, `esc2`) checks idempotency keys (`reserve:<req_id>[:step_tag]`), per-request caps (`per_request_cost_limit`), daily spend caps (`daily_spent_amount <= daily_budget`), `per_route_caps`, and the database check constraint `chk_budget_never_overspent` (`spent_amount + reserved_amount <= total_budget + 0.000001`).
+
+---
+
+## 13. Live Supabase PostgreSQL Database (`GrowKaro`) Architecture
+
+The Supabase project (`GrowKaro`) provisions **18 tenant-isolated tables** with Row-Level Security (RLS) helper functions (`public.is_org_member(uuid)` and `public.is_org_admin(uuid)`), atomic `PL/pgSQL` budget RPCs (`reserve_experiment_budget()` and `reserve_experiment_budget_multihop()`), and **7 Realtime publication tables** across migrations [`001`](supabase/migrations/001_initial_schema.sql), [`002`](supabase/migrations/002_rls_and_functions.sql), and [`003`](supabase/migrations/003_dynamic_graph_and_automation.sql). *(Local dev defaults to SQLite WAL until the remote Postgres password URI is placed in `backend/.env`.)*
+
+```mermaid
+erDiagram
+    organizations ||--o{ organization_members : "contains"
+    users_profiles ||--o{ organization_members : "joins"
+    organizations ||--o{ datasets : "owns"
+    datasets ||--o{ static_experiment_runs : "replays"
+    organizations ||--o{ experiments : "scopes"
+    experiments ||--o{ inference_routes : "configures"
+    experiments ||--o{ inference_requests : "receives"
+    inference_requests ||--o{ inference_results : "produces"
+    inference_requests ||--o{ graph_execution_traces : "traces hops"
+    inference_requests ||--o{ feedback_events : "records clicks"
+    experiments ||--|| budgets : "enforces limits"
+    budgets ||--o{ budget_ledger : "debits and settles"
+    experiments ||--o{ route_allocations : "tracks shares"
+    experiments ||--o{ bandit_state : "persists posteriors"
+    experiments ||--o{ optimization_runs : "logs rebalances"
+    experiments ||--o{ live_ctr_automation_events : "audits sweeps"
+    organizations ||--o{ audit_logs : "records security events"
+```
+
+### Complete 18-Table Inventory by Domain
+| Domain | Tables (`18` Total) | Purpose & Key Guarantees |
+| :--- | :--- | :--- |
+| **Auth & Tenant Isolation (`3`)** | `users_profiles`, `organizations`, `organization_members` | Multi-tenant RBAC (`owner`, `admin`, member). RLS ensures cross-organization isolation via `is_org_member()`. |
+| **Static Dataset & Replay (`2`)** | `datasets`, `static_experiment_runs` | Stores uploaded `{0, 1}` ad CSV metadata, schema validation, and replay comparisons (`Thompson`, `UCB1`, `Epsilon-Greedy`, `Softmax`, `A/B`). |
+| **Experiments & Routing (`6`)** | `experiments`, `inference_routes`, `inference_requests`, `inference_results`, `feedback_events`, `graph_execution_traces` | Persists active experiment domain (`live_ads` / `ai_inference`), uploaded creatives/models, selected arm, latency/cost, `{0, 1}` conversions, and hop-by-hop graph decisions (`init`/`esc1`/`esc2`). |
+| **Online RL & Atomic Budget (`6`)** | `bandit_state`, `budgets`, `route_allocations`, `budget_ledger`, `optimization_runs`, `live_ctr_automation_events` | Persists Bayesian Beta `(alpha, beta)` & LinUCB matrices, live share splits, immutable ledger entries (`idx_ledger_idempotency`), `Policy vX / Alloc vY`, and automated CTR sweep logs. |
+| **Security Audit (`1`)** | `audit_logs` | Tracks privileged organization admin updates (`is_org_admin()` SELECT policy). |
+
+**7 Supabase Realtime Publication Tables (`supabase_realtime`):** `budgets`, `inference_requests`, `inference_results`, `optimization_runs`, `route_allocations`, `graph_execution_traces`, `live_ctr_automation_events`.
+
+---
+
+## 14. End-to-End Case Study: Coca-Cola 10-Ad Campaign (Static RL + Live NeuroRoute)
+
+Suppose **Coca-Cola** prepares **10 distinct advertisements (`Ad 1` – `Ad 10`)** across sports, summer reels, zero-sugar banners, and combo offers, and wants both **historical static evaluation** and **live auto-optimizing website recommendation**:
+
+![Coca-Cola 10-Ad Optimization Case Study](docs/chart_cocacola_case_study.png)
+
+### How Coca-Cola Flows Through Both Modes in Our Platform
+```mermaid
+flowchart TD
+    CC["Coca-Cola Launches 10 Ads (Ad 1 to Ad 10)"] --> M1["Mode 1: Historical Static Check"]
+    CC --> M2["Mode 2: Live Ad Showcase"]
+
+    M1 --> S1["Upload 10-Ad Binary Click CSV"]
+    S1 --> S2["Replay Thompson, UCB1, Epsilon-Greedy, Softmax vs AB"]
+    S2 --> S3["Thompson Wins: 26.17pct CTR vs 12.51pct AB -> Rank Split"]
+
+    M2 --> L1["Upload 10 Visual Ad Creatives + Set INR/USD Budget"]
+    L1 --> L2["Phase 1: Initial AB Testing (Equal Traffic across Ad 1..10)"]
+    L2 --> L3["Auto Handoff -> Phase 2: Thompson Sampling + NeuroRoute"]
+    L3 --> L4["Visitor Requests -> Serve Top Posterior Ad -> Log Click -> Update Beta"]
+    L4 --> L5["Auto Rebalance + Top-1 Winner Spotlight + Top-3 85pct Promotion"]
+    L5 --> L6["Live Recharts Auto-Visualization + Export PDF / DOCX / TSV"]
+```
+
+1. **Step 1 — Static Benchmark Validation (`/optimization`, `/results`, `/budget-management`):**
+   * Coca-Cola first tests a 10-ad `{0, 1}` CSV dataset. Standard A/B testing sends `10%` of impressions to every ad equally, wasting equal budget on lower-performing ads (`12.51%` CTR, `1,444` cumulative regret on the `10k × 10` benchmark).
+   * Running our RL engine ranks all 10 ads and proves **Thompson Sampling** shifts to the top creative by ~round `184`, hitting **`26.17%` CTR** and generating a ready-to-deploy campaign budget table.
+2. **Step 2 — Live Ad Upload & Fair Phase 1 A/B Warmup (`/live-ad-feed`):**
+   * Next, Coca-Cola uploads all **10 live ad creatives** and sets campaign spend. During **Phase 1 (`initial_ab_testing`)**, the router intentionally cycles traffic evenly across `Ad 1`–`Ad 10` (`3 × N = 30` initial warmup impressions by default) so cold-start bias never hides a top performer (e.g., *illustrative creative* `Ad 5: Coke Zero Chill`).
+3. **Step 3 — Live Phase 2 Auto-Optimization (`ab_to_rl_handoff`) + Auto-Visualization:**
+   * Once Phase 1 finishes, `routing_service.py` flips automatically to **Phase 2 (`thompson_sampling` / `ucb` / `contextual_thompson_sampling`)**.
+   * On every incoming visitor (`Serve Next Live Visitor`, `Simulate 25/100 Visitors`, `Auto-Stream`, or real click on **Click Ad (+1 Conversion)**), Thompson samples $\theta_i \sim \text{Beta}(\alpha_i, \beta_i)$, picks the highest-scoring Coca-Cola creative, updates live **Policy vN / Alloc vM**, enforces the `[5%, 75%]` safety bounds with `20%` damping, and updates the live **Recharts CTR vs Budget Share** visualizations automatically.
+4. **Step 4 — Winner Spotlight, Top-3 Promotion & Executive Report Export:**
+   * The dashboard surfaces the **Top-1 Thompson Winner Spotlight** (`CTR%`, clicks/impressions, `Utilized Budget / Share%`), lets the marketer click **`Auto-Promote Top 3 (85% Budget)`** to concentrate `85%` of remaining spend into the Top 3 Coca-Cola creatives (e.g., *illustrative winners* `Ad 5`, `Ad 2`, `Ad 8`), and exports the complete `100+` impression audit as **`.pdf`**, **`.docx`**, or **`.tsv`**.
