@@ -161,3 +161,28 @@ npm run build
 * [`GROWKARO_SPECTOV_Architecture_And_Demo_Guide.docx`](docs/GROWKARO_SPECTOV_Architecture_And_Demo_Guide.docx) — Full architecture walkthrough, judge Q&A, and 5-minute Hinglish live video script.
 * [`GROWKARO_SPECTOV_Presentation.pptx`](docs/GROWKARO_SPECTOV_Presentation.pptx) — 13-slide executive hackathon deck with architecture diagrams and screenshots.
 * [`GROWKARO_Hinglish_All_18_QA_Live_Guide.pptx`](docs/GROWKARO_Hinglish_All_18_QA_Live_Guide.pptx) — Complete 14-slide Hinglish walkthrough answering all 18 architecture, live-ad, and hackathon judge cross-questions.
+
+---
+
+## 9. Exact Codebase Implementation Map (Where NeuroRoute Lives)
+
+| Layer & Capability | Exact Module / File | Key Functions & Responsibilities |
+| :--- | :--- | :--- |
+| **Complexity Estimator & Graph Planner** | [`graph_planner.py`](backend/app/ml/graph_planner.py) | `ComplexityEstimator.assess()`, `ComputationalGraphPlanner.build_plan()`, `estimate_execution_confidence()` |
+| **Graph Execution & Auto-Escalation** | [`graph_executor_service.py`](backend/app/services/graph_executor_service.py) | `execute_dynamic_computational_graph()` (`step_tag` hops `init`/`esc1`/`esc2`, Verifier, Confidence gate) |
+| **Unified Live Router & Phase Controller** | [`routing_service.py`](backend/app/services/routing_service.py) | `handle_live_inference_request()` (Phase 1 Initial A/B warmup → Phase 2 Bandit selection, Routes A–D vs `live_ads` fork) |
+| **Deterministic AST / ROI Tools** | [`tools.py`](backend/app/ml/tools.py) | `safe_evaluate_math()`, `run_deterministic_external_tool()` (`ast_math_calculator`, `campaign_roi_calculator`, `structured_validator`) |
+| **RAG Retriever, Route Execution & Circuit Breaker** | [`inference_service.py`](backend/app/services/inference_service.py) | `retrieve_rag_context()`, `execute_route()` (mock + OpenAI/Gemini), `is_circuit_open()`, `_record_circuit_outcome()` |
+| **Online RL Policies** | [`contextual_bandit.py`](backend/app/ml/contextual_bandit.py), [`thompson_sampling.py`](backend/app/ml/thompson_sampling.py), [`ucb.py`](backend/app/ml/ucb.py), [`policy_registry.py`](backend/app/ml/policy_registry.py) | `ContextualThompsonSamplingPolicy`, `LinUCBPolicy`, `OnlineThompsonSamplingPolicy`, `OnlineUCBPolicy`, `OnlinePolicyRegistry` |
+| **Multi-Objective Reward & Guardrailed Budget** | [`reward_model.py`](backend/app/ml/reward_model.py), [`budget_optimizer.py`](backend/app/ml/budget_optimizer.py), [`budget_service.py`](backend/app/services/budget_service.py) | `compute_multi_objective_reward()`, `BudgetAllocationOptimizer.compute_candidate_allocation()`, `reserve_budget()`, `settle_budget()` |
+| **Live Ad Showcase, Sweeps & Reports** | [`routes.py`](backend/app/api/v1/routes.py), [`inference.py`](backend/app/api/v1/inference.py), [`experiments.py`](backend/app/api/v1/experiments.py), [`auto_stream_service.py`](backend/app/services/auto_stream_service.py) | `/ad-showcase/upload`, `/ad-showcase/sample-creatives`, `/simulate-visitors`, `/automation/ctr-sweep`, `/report.pdf`, `.docx`, `.tsv` |
+| **Interactive Next.js 15 UI** | [`live-routing/page.jsx`](frontend/src/app/live-routing/page.jsx), [`live-ad-feed/page.jsx`](frontend/src/app/live-ad-feed/page.jsx), [`optimization/page.jsx`](frontend/src/app/optimization/page.jsx), [`budget-management/page.jsx`](frontend/src/app/budget-management/page.jsx), [`dashboard/page.jsx`](frontend/src/app/dashboard/page.jsx) | Visual-only graph controls, 5–10 banner uploader, Top-1 Spotlight, Top-3 Promotion Board (`85%` budget focus), 5-algorithm planner |
+| **Supabase PostgreSQL Migrations** | [`001_initial_schema.sql`](supabase/migrations/001_initial_schema.sql), [`002_rls_and_functions.sql`](supabase/migrations/002_rls_and_functions.sql), [`003_dynamic_graph_and_automation.sql`](supabase/migrations/003_dynamic_graph_and_automation.sql) | 18 org-isolated RLS tables (`graph_execution_traces`, `live_ctr_automation_events`, `budget_ledger`), 7 Realtime tables, multi-hop RPC |
+
+---
+
+## 10. Live 5-Minute Hackathon Demo Script Outline
+1. **`0:00 – 0:45` Problem Hook (`/`)**: Contrast static LLM waste & equal-split A/B burn against **GROWKARO × NeuroRoute**.
+2. **`0:45 – 2:10` NeuroRoute Self-Optimizing Graph (`/live-routing`)**: Run an **Easy** query (small model, RAG/Tool/Verifier bypassed), a **Moderate + AST/ROI** query (`346.0` / `230% ROI`), and an **Auto-Escalation** query (`confidence < 0.96` escalating hop-by-hop across `route-a-small` → `route-b-rag` → `route-c-reasoning`), then inspect `/optimization`'s `+5.27%` cumulative reward lift vs fixed pipelines.
+3. **`2:10 – 4:00` Live Website Ad Optimization (`/live-ad-feed`)**: Upload **5–10 ad images** (or click **Load 6 Ready-Made Ad Banners**), show **Phase 1: Initial A/B Equal Split**, click **Click Ad (+1 Conversion)** manually, then click **Simulate 100 Visitors** → watch transition to **Phase 2: Live RL (`thompson_sampling`)**, show **Top-1 Winner Spotlight & Utilized Budget**, click **Auto-Promote Top 3 (85% Budget)**, switch live engine to **UCB1**, and export **Word / TSV** report.
+4. **`4:00 – 5:00` GrowKaro RL & Multi-Tenant Proof (`/results`, `/budget-management`, `/admin`)**: Highlight **26.17% Thompson CTR vs 12.51% A/B** (`10k × 10` dataset), INR/USD guardrailed splits, and strict organization isolation (`17/17` pytest passing, Supabase RLS).
