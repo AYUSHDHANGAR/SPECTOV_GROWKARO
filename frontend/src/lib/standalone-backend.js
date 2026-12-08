@@ -1077,14 +1077,23 @@ function handleLiveInference(store, exp, payload) {
     };
   } else {
     const totalObs = Math.max(1, exp.observations_count || 0);
+    const intent = Number(payload.context?.complexity_estimate ?? payload.context?.reasoning_difficulty ?? 0.55);
     const scored = avail.map((r) => {
       const bs = getOrCreateBandit(store, exp, r);
       const alloc = allocMap[r.id] ?? 100 / avail.length;
+      const targetIntent = Number(r.configuration?.target_intent ?? 0.55);
+      const domainFit = Math.max(0, 1 - Math.abs(intent - targetIntent));
       let score;
       if (exp.algorithm === "ucb") {
         score = bs.observations === 0 ? 999 : bs.mean_estimate + Math.sqrt((1.5 * Math.log(totalObs + 1)) / bs.observations);
       } else if (exp.algorithm === "epsilon_greedy") {
         score = Math.random() < 0.1 ? Math.random() : bs.mean_estimate;
+      } else if (exp.algorithm === "softmax") {
+        score = Math.exp(Math.min(10, bs.mean_estimate / 0.15)) / 100 + Math.random() * 0.05;
+      } else if (exp.algorithm === "contextual_thompson_sampling" || exp.algorithm === "linucb") {
+        const exploreBonus = bs.observations === 0 ? 0.35 : 0.25 / Math.sqrt(bs.observations + 1);
+        const baseEst = exp.algorithm === "linucb" ? bs.mean_estimate + exploreBonus : sampleBeta(bs.alpha, bs.beta);
+        score = 0.72 * baseEst + 0.28 * domainFit;
       } else {
         score = sampleBeta(bs.alpha, bs.beta);
       }

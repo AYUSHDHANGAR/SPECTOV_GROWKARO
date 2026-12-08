@@ -5,12 +5,12 @@
 <p><i>Stop wasting campaign budget on losing ads — and stop wasting expensive AI models on simple queries.</i></p>
 
 <p>
-  <a href="YOUR_VERCEL_LIVE_URL_HERE"><b>🌐 Live App (Vercel) — Add Link</b></a> ·
+  <a href="https://spectov-growkaro.vercel.app"><b>🌐 Live App (Vercel)</b></a> ·
   <a href="YOUR_YOUTUBE_VIDEO_LINK_HERE"><b>🎥 Demo Video (YouTube) — Add Link</b></a> ·
   <a href="docs/GROWKARO_NeuroRoute_Pitch_Deck.pptx"><b>📊 10-Slide Pitch PPT</b></a>
 </p>
 <p>
-  <a href="#-how-the-live-system-works"><b>Live System</b></a> ·
+  <a href="#-how-live-optimization-live-budget-allocation--live-ad-display-actually-work"><b>Live System</b></a> ·
   <a href="#-how-the-static-system-works"><b>Static System</b></a> ·
   <a href="#-real-example-coca-cola-10-ad-campaign"><b>Coca-Cola Example</b></a> ·
   <a href="#-live-app-screenshots"><b>Screenshots</b></a> ·
@@ -29,7 +29,7 @@
 ![GROWKARO x NeuroRoute End-to-End Architecture](docs/architecture_live_ad_routing.png)
 
 > **Sole Creator & Author:** **Ayush Dhangar** (`SPECTOV_GROWKARO`)  
-> **🌐 Live App (Vercel):** `ADD_YOUR_VERCEL_URL_HERE` &nbsp;|&nbsp; **🎥 YouTube Walkthrough:** `ADD_YOUR_YOUTUBE_URL_HERE` &nbsp;|&nbsp; **📊 Deck:** [`GROWKARO_NeuroRoute_Pitch_Deck.pptx`](docs/GROWKARO_NeuroRoute_Pitch_Deck.pptx)
+> **🌐 Live App (Vercel):** [`https://spectov-growkaro.vercel.app`](https://spectov-growkaro.vercel.app) &nbsp;|&nbsp; **🎥 YouTube Walkthrough:** `ADD_YOUR_YOUTUBE_URL_HERE` &nbsp;|&nbsp; **📊 Deck:** [`GROWKARO_NeuroRoute_Pitch_Deck.pptx`](docs/GROWKARO_NeuroRoute_Pitch_Deck.pptx)
 
 ---
 
@@ -57,39 +57,64 @@ Sending *"What is HTTP 200?"* to a large reasoning AI is like asking a senior su
 
 ---
 
-## 🎯 How the Live System Works
+## 🎯 How Live Optimization, Live Budget Allocation & Live Ad Display Actually Work
 
-### Part A: Live Website Ad Display & Budget Shifting (`/live-ad-feed`)
+Both **Live Website Ad Display (`/live-ad-feed`)** and **Live AI Model Routing (`/live-routing`)** share the same real-time orchestration pipeline (`handle_live_inference_request` in [`routing_service.py`](backend/app/services/routing_service.py), mirrored on Vercel in [`standalone-backend.js`](frontend/src/lib/standalone-backend.js)).
+
+### Live Execution Sequence (Every Visitor Request)
 
 ```mermaid
-flowchart LR
-    A["1. Upload 5-10 Ad Images + Set Budget"] --> B["2. Fair Starter Round (Equal A/B)"]
-    B -->|"Warmup complete"| C["3. Smart AI Picker (Thompson / UCB1)"]
-    C -->|"Selects top creative"| D["4. Lock Cost in Ledger & Display Ad"]
-    D -->|"Visitor clicks (+1) or skips (0)"| E["5. Update Score & CTR Live"]
-    E -->|"Safe Rebalance"| F["6. Shift Budget [5% Floor..75% Cap] or Top-3 85%"]
-    F --> C
+sequenceDiagram
+    participant V as Live Visitor / Browser
+    participant R as Live Orchestrator (Phase 1 / Phase 2 RL)
+    participant B as Atomic BudgetLedger
+    participant O as BudgetOptimizer + Recharts UI
+
+    V->>R: Visit Page / Serve Next Ad or Prompt
+    alt Phase 1: Initial A/B Warmup (obs < warmup_ab_rounds)
+        R->>R: Rotate creatives evenly (obs % N) -> Unbiased data
+    else Phase 2: Live RL Optimization (after ab_to_rl_handoff)
+        R->>R: Score arms via Thompson Beta(a,b) / UCB1 / LinUCB + 0.05 x Alloc%
+    end
+    R->>B: reserve_budget() (Checks total, daily & route caps -> fallback if tight)
+    B-->>V: Displays Winning Visual Ad Banner (or AI Graph Output)
+    V->>R: Visitor Click (+1) or Skip (0) -> settle_budget()
+    R->>O: Update Beta Posterior (alpha+1 or beta+1) -> Bump Policy vN
+    O-->>V: Rebalance [5% Floor..75% Cap] / Top-3 85% + Live Chart Refresh
 ```
 
-1. **Upload Creatives & Budget:** Upload **5–10 real banner images** (or click **Load 6 Ready-Made Ad Banners**) with headlines, buttons, and total/daily budget limits ([`routes.py`](backend/app/api/v1/routes.py)).
-2. **Fair Starter Round (Phase 1 — Initial A/B Testing):** For the first few impressions (`warmup_ab_rounds`), the system cycles across all ads equally so a great banner never gets skipped due to zero initial clicks.
-3. **Automatic Switch to Live AI (Phase 2 — Real-Time Selection):** Once warmup finishes, [`routing_service.py`](backend/app/services/routing_service.py) switches automatically to **Thompson Sampling** (or **UCB1**, **Contextual Thompson**, **LinUCB**). Every visitor gets the ad with the highest combined AI confidence score and current budget share.
-4. **Zero-Overspend Budget Lock & Auto-Fallback:** Before rendering the ad, [`budget_service.py`](backend/app/services/budget_service.py) reserves its cost inside an atomic ledger (`BudgetLedger`). If a high-cost banner hits its cap, the system automatically falls back to a lower-cost creative without ever overspending.
-5. **Live Budget Shifting, Top-3 Promotion & Reports:**
-   * Every human click (**Click Ad (+1 Conversion)**) or simulated burst (`Simulate 25/100 Visitors` / `Auto-Stream`) updates live **Recharts** bar charts (`Live CTR %` vs `Budget Share %`).
-   * [`budget_optimizer.py`](backend/app/ml/budget_optimizer.py) keeps every active creative between a **`5%` safety floor** and **`75%` maximum cap** (with `20%` gradual step damping).
-   * Operators can inspect the **Top-1 Champion Spotlight**, click **`Auto-Promote Top 3 (85% Budget)`** to concentrate `85%` of campaign money on the 3 best ads, and export `.pdf`, `.docx`, or `.tsv` reports.
+### Step-by-Step Breakdown of Actual Runtime Working
 
-### Part B: Live Self-Optimizing AI Query Router (`/live-routing`)
+#### 1. Phase 1 -> Phase 2 Live Ad Display Decision (`/live-ad-feed`)
+* **Fair Cold-Start Warmup (`initial_ab_testing`):** When **5–10 ad banners** are uploaded (or loaded via 6 sample creatives), the first `warmup_ab_rounds` (`12–30` impressions) cycle equally across all active banners (`observations_count % available_routes.length`) so no creative fails just from early bad luck.
+* **Automatic RL Handoff (`ab_to_rl_handoff` -> `rl_live_optimization`):** Once warmup completes, traffic immediately enters Phase 2 using whichever RL model is active:
+  * **Thompson Sampling:** Samples $\theta_i \sim \text{Beta}(\alpha_i, \beta_i)$ — winners with more clicks draw higher samples much more often.
+  * **UCB1:** Computes empirical reward + exploration bonus $\bar{r}_i + \sqrt{\frac{1.5 \ln(n+1)}{N_i}}$.
+  * **Contextual Thompson / LinUCB:** Matches visitor segment context (`High-Intent Shopper`, `Mobile Social Scroller`, `Comparison Reader`, `Repeat Site Visitor`) against each creative's intent fit + posterior uncertainty.
+  * **Epsilon-Greedy & Softmax:** Respectively keep `10%` uniform exploration or Boltzmann temperature weights ($\tau = 0.15$).
+* **Allocation-Blended Display Selection:** Each creative's final rank adds `0.05 × (Current Budget Share % / 100)` to its RL policy score — displaying the highest-scoring visual banner directly inside the website ad slot.
 
-| Complexity Level | What NeuroRoute Runs | Target Speed |
+#### 2. Instant Click `{0, 1}` Brain Update & Live Charts
+* Every manual **Click Ad (+1 Conversion)** (or batch `Simulate 25/100 Visitors` / `Auto-Stream`) triggers `record_feedback_and_update_policy()`:
+  * **Click (`reward = +0.95`):** Increments Bayesian `alpha += 1` (`live_ctr_pct` increases).
+  * **Skip (`reward = -0.05`):** Increments Bayesian `beta += 1`.
+* `policy_version` (`Policy vN`) updates immediately, refreshing Recharts bar charts (`Live CTR %` vs `Budget Share %`) and updating the **Top-1 Winner Spotlight**.
+
+#### 3. Live Budget Allocation & Zero-Overspend Lock ([`budget_optimizer.py`](backend/app/ml/budget_optimizer.py), [`budget_service.py`](backend/app/services/budget_service.py))
+* **Before Every Single Impression (`reserve_budget` -> `settle_budget`):** Estimated CPC/query cost is atomically reserved in `BudgetLedger`. If any ad hits daily, total, or per-route caps, routing automatically switches to the cheapest `is_fallback` ad (or returns a safe zero-cost `budget_fallback`) — never overspending `$0.01`.
+* **Automatic & Manual Rebalancing (`Alloc vM`):** At handoff (`ab_to_rl_handoff`), every observation checkpoint (`5`/`15` impressions), every 5 ticks of `Auto-Stream` (`auto_stream_ctr_sweep`), or manual **Rebalance**, `BudgetAllocationOptimizer` shifts spend percentages via damped softmax inside **`[5% minimum floor .. 75% maximum cap]`** (`20%` max step shift per rebalance, exact `100.0000%` sum).
+* **1-Click Top-3 Scaling & Exports:** Clicking **`Auto-Promote Top 3 (85% Budget)`** allocates `[40%, 27%, 18%]` directly onto the Top 3 creatives (`15%` reserved for exploration), and full campaign audits download immediately as **`.pdf`**, **`.docx`**, or **`.tsv`**.
+
+#### 4. Live NeuroRoute Computational Graph (`/live-routing`) & Vercel Serverless Runtime
+* While `/live-ad-feed` routes **visual ads** via bandits + budget allocations, `/live-routing` (`domain = "ai_inference"`) adds NeuroRoute's **6-Stage Computational Graph** on top of the exact same bandit & budget ledger:
+
+| Complexity Level | What NeuroRoute Runs Live | Target Speed |
 | :--- | :--- | :---: |
 | **Easy Query** | Small Fast Model (`route-a-small`) only — skips search, tools & verifier | `~120 ms` |
 | **Moderate Query** | TF-IDF Knowledge Search (`RAG`) + Safe Math/ROI Calculator (`AST Tool`) + Medium Model (`route-b-rag`) | `~600 ms` |
 | **High-Risk / Visual Query** | Visual Encoder + Knowledge Search + Safe Tool + Reasoning Model (`route-c-reasoning`) + Cross-Verifier (`route-d-verified`) | `~2.5 s` |
-| **Low-Confidence Query** | Confidence gate detects low certainty -> atomically reserves extra hop budget -> **Auto-Escalates** to next stronger model | Adaptive |
-
-> *Architecture Note:* `/live-ad-feed` uses **Online Bandits + Guardrailed Budget Shifting** ([`routing_service.py`](backend/app/services/routing_service.py)), while `/live-routing` adds the **6-Stage Computational Graph** ([`graph_planner.py`](backend/app/ml/graph_planner.py), [`graph_executor_service.py`](backend/app/services/graph_executor_service.py)).
+| **Low-Confidence Query** | Confidence gate detects low certainty -> atomically reserves extra hop budget -> **Auto-Escalates (`esc1` -> `esc2`)** | Adaptive |
+* **How Vercel Runs Everything Live (`https://spectov-growkaro.vercel.app`):** Next.js serves the UI statically, forwards requests to an external FastAPI server via `/api/v1/[...slug]` when `BACKEND_API_URL` is configured, and runs a full persistent **Standalone RL + Graph + Ledger Engine** ([`standalone-backend.js`](frontend/src/lib/standalone-backend.js)) seamlessly when hosted serverlessly on Vercel without external API dependencies — keeping Circuit Breakers, Auto-Escalation, Visitor Simulation, Budget Promotion, and File Exports active live 24/7.
 
 ---
 
