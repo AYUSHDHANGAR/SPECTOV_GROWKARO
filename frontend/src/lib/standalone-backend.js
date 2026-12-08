@@ -690,15 +690,17 @@ function settleBudget(store, expId, routeId, reqId, reservedCost, actualCost) {
 function computeReward(q, latMs, cost, success) {
   const lPen = Math.min(1, latMs / 4000);
   const cPen = Math.min(1, cost / 0.05);
-  const failPen = !success || q < 0.45 ? 0.35 : 0.0;
+  const gatePassed = Boolean(success && q >= 0.45);
+  const failPen = !gatePassed ? 0.35 : 0.0;
   let total = 0.6 * q - 0.15 * lPen - 0.2 * cPen - failPen;
-  if (!success || q < 0.45) total = Math.min(total, -0.05);
+  if (!gatePassed) total = Math.min(total, -0.05);
   return {
     total_reward: round(total, 6),
     quality_component: round(0.6 * q, 6),
     latency_penalty: round(0.15 * lPen, 6),
     cost_penalty: round(0.2 * cPen, 6),
     failure_penalty: round(failPen, 6),
+    quality_gate_passed: gatePassed,
   };
 }
 
