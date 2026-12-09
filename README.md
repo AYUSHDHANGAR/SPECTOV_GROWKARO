@@ -6,7 +6,7 @@
 
 <p>
   <a href="https://spectov-growkaro.vercel.app"><b>🌐 Live App (Vercel)</b></a> ·
-  <a href="https://youtu.be/ifkpT6BM7SE"><b>🎥 Demo Video (YouTube) — Add Link</b></a> ·
+  <a href="https://youtu.be/ifkpT6BM7SE"><b>🎥 Demo Video (YouTube)</b></a> ·
   <a href="docs/GROWKARO_NeuroRoute_Pitch_Deck.pptx"><b>📊 10-Slide Pitch PPT</b></a>
 </p>
 <p>
@@ -29,7 +29,7 @@
 ![GROWKARO x NeuroRoute End-to-End Architecture](docs/architecture_live_ad_routing.png)
 
 > **Sole Creator & Author:** **Ayush Dhangar** (`SPECTOV_GROWKARO`)  
-> **🌐 Live App (Vercel):** [`https://spectov-growkaro.vercel.app`](https://spectov-growkaro.vercel.app) &nbsp;|&nbsp; **🎥 YouTube Walkthrough:** `ADD_YOUR_YOUTUBE_URL_HERE` &nbsp;|&nbsp; **📊 Deck:** [`GROWKARO_NeuroRoute_Pitch_Deck.pptx`](docs/GROWKARO_NeuroRoute_Pitch_Deck.pptx)
+> **🌐 Live App (Vercel):** [`https://spectov-growkaro.vercel.app`](https://spectov-growkaro.vercel.app) &nbsp;|&nbsp; **🎥 YouTube Walkthrough:** `https://youtu.be/ifkpT6BM7SE` &nbsp;|&nbsp; **📊 Deck:** [`GROWKARO_NeuroRoute_Pitch_Deck.pptx`](docs/GROWKARO_NeuroRoute_Pitch_Deck.pptx)
 
 ---
 
