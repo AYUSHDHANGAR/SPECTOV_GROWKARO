@@ -135,6 +135,7 @@ CREATE OR REPLACE FUNCTION public.reserve_experiment_budget(
 )
 RETURNS TABLE(reserved BOOLEAN, remaining_after NUMERIC(14, 6), reason TEXT)
 LANGUAGE plpgsql
+SET search_path = public
 AS $$
 DECLARE
     v_budget public.budgets%ROWTYPE;

@@ -151,6 +151,11 @@ export async function apiRequest(path, options = {}) {
   return data;
 }
 
+export async function detectRuntimeMode() {
+  const transport = await resolveTransport();
+  return transport.mode;
+}
+
 export async function loginAccount(email, password) {
   const data = await apiRequest("/api/v1/auth/login", {
     method: "POST",
@@ -158,6 +163,10 @@ export async function loginAccount(email, password) {
   });
   setSession(data);
   return data;
+}
+
+export async function loginDemoJudge() {
+  return loginAccount("admin@neuroroute.ai", "NeuroRouteAdmin123!");
 }
 
 export async function signupAccount(payload) {

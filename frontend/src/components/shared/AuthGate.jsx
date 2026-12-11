@@ -3,16 +3,31 @@
 import { useEffect, useState } from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { LockKeyhole, UserPlus } from "lucide-react";
-import { clearSession, fetchMe, getSession } from "@/lib/api";
+import { LockKeyhole, Sparkles, UserPlus } from "lucide-react";
+import { clearSession, fetchMe, getSession, loginDemoJudge } from "@/lib/api";
 
 export function AuthGate({
   children,
   title = "Login before viewing results.",
-  description = "GrowKaro keeps every client analysis separate. Sign up or login first, then upload datasets, see CTR charts, run live routing, save history, and export PDF reports.",
+  description = "GrowKaro keeps every client analysis separate. Sign up or login first, or launch the instant sandbox demo to explore all AI routing, ad optimization, and reporting tools.",
 }) {
   const pathname = usePathname();
   const [status, setStatus] = useState("checking");
+  const [demoBusy, setDemoBusy] = useState(false);
+  const [demoError, setDemoError] = useState("");
+
+  async function handleInstantDemo() {
+    setDemoBusy(true);
+    setDemoError("");
+    try {
+      await loginDemoJudge();
+      setStatus("authed");
+    } catch (err) {
+      setDemoError(err?.message || "Could not start demo session.");
+    } finally {
+      setDemoBusy(false);
+    }
+  }
 
   useEffect(() => {
     const sess = getSession();
@@ -52,6 +67,15 @@ export function AuthGate({
             <p className="mt-4 max-w-2xl text-sm leading-6 text-white/60">{description}</p>
           </div>
           <div className="grid gap-3">
+            <button
+              type="button"
+              onClick={handleInstantDemo}
+              disabled={demoBusy}
+              className="inline-flex items-center justify-center gap-2 rounded-lg bg-cyanEdge px-5 py-3 font-black text-midnight hover:bg-white disabled:opacity-60"
+            >
+              <Sparkles className="h-4 w-4" />
+              {demoBusy ? "Starting Judge Demo..." : "1-Click Launch Judge Demo"}
+            </button>
             <Link
               href="/signup"
               className="inline-flex items-center justify-center gap-2 rounded-lg bg-limeSignal px-5 py-3 font-black text-midnight hover:bg-white"
@@ -66,6 +90,11 @@ export function AuthGate({
               <LockKeyhole className="h-4 w-4" />
               Login
             </Link>
+            {demoError && (
+              <p className="rounded-lg border border-roseEdge/40 bg-roseEdge/10 px-3 py-2 text-xs text-rose-200">
+                {demoError}
+              </p>
+            )}
           </div>
         </div>
       </section>

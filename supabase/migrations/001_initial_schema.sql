@@ -236,7 +236,7 @@ CREATE TABLE IF NOT EXISTS public.optimization_runs (
     organization_id UUID NOT NULL REFERENCES public.organizations(id) ON DELETE CASCADE,
     experiment_id UUID NOT NULL REFERENCES public.experiments(id) ON DELETE CASCADE,
     trigger_type TEXT NOT NULL CHECK (
-        trigger_type IN ('observation_checkpoint', 'manual', 'time_checkpoint', 'safety_budget_trigger', 'rollback')
+        trigger_type IN ('observation_checkpoint', 'manual', 'time_checkpoint', 'safety_budget_trigger', 'rollback', 'ab_to_rl_handoff')
     ),
     observations_processed INTEGER NOT NULL,
     previous_allocation JSONB NOT NULL,

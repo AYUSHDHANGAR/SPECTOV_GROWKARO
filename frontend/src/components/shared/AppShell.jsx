@@ -18,7 +18,7 @@ import {
   Wallet,
   Wand2,
 } from "lucide-react";
-import { apiRequest, clearSession, fetchMe, getSession } from "@/lib/api";
+import { apiRequest, clearSession, detectRuntimeMode, fetchMe, getSession } from "@/lib/api";
 import { GsapMotion } from "./GsapMotion";
 
 const navigation = [
@@ -38,6 +38,13 @@ export function AppShell({ children, eyebrow, title, description, badge }) {
   const router = useRouter();
   const [profile, setProfile] = useState(null);
   const [hasSession, setHasSession] = useState(false);
+  const [runtimeMode, setRuntimeMode] = useState("");
+
+  useEffect(() => {
+    detectRuntimeMode()
+      .then((m) => setRuntimeMode(m))
+      .catch(() => setRuntimeMode(""));
+  }, []);
 
   useEffect(() => {
     const sess = getSession();
@@ -137,6 +144,14 @@ export function AppShell({ children, eyebrow, title, description, badge }) {
                   Sign up
                 </Link>
               </>
+            )}
+            {runtimeMode && (
+              <span
+                title="Active backend transport mode"
+                className="rounded-lg border border-white/10 bg-white/[0.04] px-2.5 py-1.5 text-[11px] font-bold text-white/60"
+              >
+                {runtimeMode === "standalone" ? "Sandbox Engine" : "FastAPI Live"}
+              </span>
             )}
           </div>
         </nav>

@@ -92,7 +92,9 @@ export function MultiModelComparison({ customStats, backendComparison }) {
             against traditional static A/B testing{" "}
             {customStats
               ? `on ${numberFormatter.format(customStats.rows)} impression records.`
-              : "on 10,000 real impression records."}
+              : backendComparison
+                ? `on ${numberFormatter.format(backendComparison.rows || 10000)} historical records.`
+                : "on the preloaded 10,000 × 10 balanced CTR suite (run Replay 10,000 × 10 in /results for raw CSV replay)."}
           </p>
           {customStats && (
             <div className="mt-2 inline-flex items-center gap-2 rounded-lg border border-cyanEdge/30 bg-cyanEdge/10 px-3 py-1 text-xs font-bold text-cyan-200">
@@ -110,7 +112,7 @@ export function MultiModelComparison({ customStats, backendComparison }) {
             className="inline-flex items-center gap-2 rounded-xl border border-cyanEdge/30 bg-cyanEdge/10 px-3.5 py-2 text-xs font-bold text-cyanEdge transition hover:bg-cyanEdge/20"
           >
             <BookOpen className="h-4 w-4" />
-            {showVivaNotes ? "Hide Viva/Theory Notes" : "Show College Viva Notes"}
+            {showVivaNotes ? "Hide RL Math & Theory" : "Show RL Math & Theory"}
             {showVivaNotes ? <ChevronUp className="h-3.5 w-3.5" /> : <ChevronDown className="h-3.5 w-3.5" />}
           </button>
         </div>
@@ -121,7 +123,7 @@ export function MultiModelComparison({ customStats, backendComparison }) {
           <div className="flex items-center gap-2.5 text-cyanEdge">
             <HelpCircle className="h-5 w-5" />
             <h4 className="text-base font-black">
-              College Viva &amp; Evaluation Guide: Multi-Armed Bandit (MAB)
+              Theoretical Foundations: Multi-Armed Bandit (MAB) &amp; Regret
             </h4>
           </div>
           <div className="mt-4 grid gap-4 text-xs leading-5 text-white/75 md:grid-cols-3">

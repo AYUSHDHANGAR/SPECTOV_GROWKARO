@@ -97,43 +97,50 @@ export function Hero() {
         >
           <div className="mb-6 inline-flex items-center gap-2 rounded-full border border-white/15 bg-white/8 px-4 py-2 text-sm font-bold text-cyan-100">
             <ShieldCheck className="h-4 w-4 text-limeSignal" />
-            Motto: Quality product, smarter reach
+            SNH-AI-02 · NeuroRoute Adaptive Graph × GrowKaro RL
           </div>
           <h1 className="max-w-4xl text-balance text-5xl font-black leading-[0.94] tracking-tight text-white md:text-7xl">
-            Growkaro helps local businesses choose better ads.
+            Self-optimizing AI routing &amp; smart ad budget optimization.
           </h1>
           <p className="mt-6 max-w-2xl text-lg leading-8 text-white/66">
-            Upload ad results, let the UCB &amp; Contextual Bandit engine learn which message or AI
-            route performs best, and allocate budgets dynamically with plain-language suggestions.
+            Dynamically build per-query computational graphs (Complexity → RAG, Vision, Safe AST
+            Tools → Confidence Escalation) and apply the same Contextual Bandit + Atomic Ledger
+            kernel to optimize ad selection, budgets, and audit reports.
           </p>
-          <div className="mt-8 flex flex-col gap-3 sm:flex-row">
+          <div className="mt-8 flex flex-wrap gap-3">
             <Link
-              href={protectedHref("/results")}
+              href="/live-routing"
               className="inline-flex items-center justify-center gap-2 rounded-full bg-cyanEdge px-6 py-3 font-black text-midnight shadow-glow transition hover:bg-white"
             >
-              Start growth check
+              Live AI Graph Router
               <ArrowRight className="h-5 w-5" />
             </Link>
             <Link
-              href={protectedHref("/optimization")}
-              className="inline-flex items-center justify-center gap-2 rounded-full border border-white/15 bg-white/10 px-6 py-3 font-black text-white backdrop-blur transition hover:border-violetEdge/60"
-            >
-              <Play className="h-5 w-5" />
-              Watch ad learning
-            </Link>
-            <Link
-              href={protectedHref("/live-ad-feed")}
+              href="/live-ad-feed"
               className="inline-flex items-center justify-center gap-2 rounded-full border border-limeSignal/40 bg-limeSignal/10 px-5 py-3 font-black text-limeSignal backdrop-blur transition hover:bg-limeSignal/20"
             >
               <Cpu className="h-5 w-5" />
               Live Ad Showcase
             </Link>
+            <Link
+              href="/optimization"
+              className="inline-flex items-center justify-center gap-2 rounded-full border border-white/15 bg-white/10 px-5 py-3 font-black text-white backdrop-blur transition hover:border-violetEdge/60"
+            >
+              <Play className="h-5 w-5" />
+              RL &amp; Graph Benchmarks
+            </Link>
+            <Link
+              href={protectedHref("/results")}
+              className="inline-flex items-center justify-center gap-2 rounded-full border border-white/15 bg-white/5 px-5 py-3 font-bold text-white/85 backdrop-blur transition hover:border-cyanEdge/50 hover:text-white"
+            >
+              Results &amp; Reports
+            </Link>
           </div>
           <div className="mt-8 grid max-w-2xl gap-3 sm:grid-cols-3">
             {[
-              ["Local-ready", "Built for nearby customers"],
-              ["Owner-friendly", "Results in simple words"],
-              ["Self-optimizing", "Dynamic RL + Graph routing"],
+              ["6-Stage AI Graph", "Complexity, RAG, Vision, AST & Verifier"],
+              ["Bandit RL Kernel", "LinUCB, Contextual TS, Thompson & UCB1"],
+              ["Atomic Budget + PDF", "Zero-overspend ledger & DOCX/PDF/TSV"],
             ].map(([title, body]) => (
               <div key={title} className="rounded-2xl border border-white/10 bg-white/[0.05] p-4">
                 <p className="text-sm font-black text-white">{title}</p>

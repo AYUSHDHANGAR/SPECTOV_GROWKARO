@@ -12,7 +12,7 @@ import {
   UserPlus,
 } from "lucide-react";
 import { AppShell } from "@/components/shared/AppShell";
-import { loginAccount } from "@/lib/api";
+import { loginAccount, loginDemoJudge } from "@/lib/api";
 
 export default function LoginPage() {
   const router = useRouter();
@@ -51,9 +51,18 @@ export default function LoginPage() {
     }
   }
 
-  function fillLocalDemoAdmin() {
-    setEmail("admin@neuroroute.ai");
-    setPassword("NeuroRouteAdmin123!");
+  async function handleInstantDemoLogin() {
+    setIsLoading(true);
+    setMessage("Signing into sandbox judge workspace...");
+    try {
+      await loginDemoJudge();
+      router.push(getSafeRedirect());
+    } catch (err) {
+      setMessage(
+        err?.message || "Could not open demo workspace. Please check backend connection."
+      );
+      setIsLoading(false);
+    }
   }
 
   return (
@@ -109,11 +118,12 @@ export default function LoginPage() {
             </button>
             <button
               type="button"
-              onClick={fillLocalDemoAdmin}
-              className="inline-flex items-center justify-center gap-2 rounded-lg border border-limeSignal/30 bg-limeSignal/10 px-4 py-2.5 text-xs font-black text-limeSignal hover:bg-limeSignal/20"
+              onClick={handleInstantDemoLogin}
+              disabled={isLoading}
+              className="inline-flex items-center justify-center gap-2 rounded-lg border border-cyanEdge/40 bg-cyanEdge/15 px-4 py-2.5 text-xs font-black text-cyanEdge hover:bg-cyanEdge/25 disabled:opacity-60"
             >
               <Sparkles className="h-3.5 w-3.5" />
-              Fill Demo Admin Credentials
+              1-Click Enter Judge Sandbox Demo
             </button>
             {message && (
               <p
