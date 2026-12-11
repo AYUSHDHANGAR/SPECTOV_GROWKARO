@@ -1,15 +1,20 @@
 <div align="center">
 
-<h1>NeuroRoute × GROWKARO</h1>
-<p><b>Self-Optimizing AI Inference Routing, Adaptive Ad Display &amp; Atomic Budget Control</b></p>
-<p><i>Stop running every prompt through your largest LLM — and stop burning ad spend on losing creatives.</i></p>
+<h1>GROWKARO × NeuroRoute</h1>
+<p><b>AI-Powered Ad Showcasing, Dynamic Budget Optimization, Automated Reporting &amp; Self-Optimizing AI Inference Routing</b></p>
 
 <p>
   <a href="https://spectov-growkaro.vercel.app"><b>🌐 Live App</b></a> ·
   <a href="https://youtu.be/ifkpT6BM7SE?si=fpcVVv2yUo0J3Rxv"><b>🎥 2-Min Demo Video</b></a> ·
-  <a href="docs/GROWKARO_NeuroRoute_Pitch_Deck.pptx"><b>📊 Pitch Deck (10 Slides)</b></a> ·
-  <a href="#-product-walkthrough"><b>📸 UI Walkthrough</b></a> ·
-  <a href="#-measured-results"><b>📈 Benchmarks</b></a>
+  <a href="docs/GROWKARO_NeuroRoute_Pitch_Deck.pptx"><b>📊 Pitch Deck (10 Slides)</b></a>
+</p>
+<p>
+  <a href="#-what-is-growkaro"><b>What is GROWKARO</b></a> ·
+  <a href="#-what-growkaro-does-ad-showcasing-budget-optimization--reports"><b>Ad &amp; Budget Suite</b></a> ·
+  <a href="#-how-neuroroute-adaptive-ai-inference-is-implemented"><b>NeuroRoute Implementation</b></a> ·
+  <a href="#-reinforcement-learning--optimization-architecture"><b>RL Techniques</b></a> ·
+  <a href="#-measured-benchmarks"><b>Benchmarks</b></a> ·
+  <a href="#-system-architecture--stack"><b>Architecture</b></a>
 </p>
 
 [![Live](https://img.shields.io/badge/Live%20Demo-Vercel-000000?style=for-the-badge&logo=vercel)](https://spectov-growkaro.vercel.app)
@@ -23,96 +28,121 @@
 
 ![GROWKARO x NeuroRoute End-to-End Architecture](docs/architecture_live_ad_routing.png)
 
-> **Built by [Ayush Dhangar](https://github.com/AYUSHDHANGAR)** · **Live App:** [`spectov-growkaro.vercel.app`](https://spectov-growkaro.vercel.app) · **Demo Video:** [`youtu.be/ifkpT6BM7SE`](https://youtu.be/ifkpT6BM7SE?si=fpcVVv2yUo0J3Rxv)
+> **Created by [Ayush Dhangar](https://github.com/AYUSHDHANGAR)** · **Live App:** [`spectov-growkaro.vercel.app`](https://spectov-growkaro.vercel.app) · **Demo Video:** [`youtu.be/ifkpT6BM7SE`](https://youtu.be/ifkpT6BM7SE?si=fpcVVv2yUo0J3Rxv)
 
 ---
 
-## ⚡ At a Glance: Impact & Why It Matters
+## 🌱 What is GROWKARO?
 
-| Key Metric | Measured Outcome | Baseline Comparison |
-| :--- | :---: | :--- |
-| **AI Inference Graph Completion** | **`100%` of 300 queries** | Fixed large+verified model exhausts `$3.00` cap at **`51%`** |
-| **AI Quality & Compute Savings** | **`0.9034` avg quality · `94.33%` early stop** | **`+5.27%` reward lift** over best fixed pipeline (`medium+rag`) |
-| **Ad Selection Lift (Thompson RL)** | **`61.64%` CSV replay · `26.17%` balanced suite** | **`+109.2%` extra clicks** vs. static Equal A/B (`12.51%`) |
-| **Monetary Safety** | **`0` overspends** | `Decimal` double-entry ledger + row-level DB locks |
+**GROWKARO** is an end-to-end **AI marketing, live ad showcasing, and dynamic budget optimization platform** built to help businesses and growth teams launch better ads, stop burning money on underperforming creatives, and turn campaign data into clear, actionable reports.
 
-### The Shift: Before vs. After
-
-| Domain | Traditional Static Pipeline | **NeuroRoute × GROWKARO** |
-| :--- | :--- | :--- |
-| **AI Inference** | Every query hits the same expensive model (`Input → Large LLM → Output`), wasting latency on simple lookups and under-checking risky tasks. | **6-stage dynamic graph:** estimates complexity & risk, attaches only required **Vision / TF-IDF RAG / Safe AST Tools / Verifier**, checks confidence, and **escalates only when needed**. |
-| **Ad Spend & Budgets** | Equal A/B testing locks `10%` traffic onto every ad from start to finish, burning `70%` of budget on weak creatives. | **Phase 1 fair warmup → Phase 2 Bandit RL** (`Thompson`, `UCB1`, `Contextual TS`, `LinUCB`) shifts traffic automatically, promotes **Top 3 (`85%`)**, and exports **PDF / DOCX / TSV** reports. |
+Originally built around **Reinforcement Learning (Multi-Armed Bandits)** for advertisement selection and spend allocation, the platform extends that same adaptive decision and atomic budget engine into **NeuroRoute** — a **self-optimizing AI computational graph router** that dynamically decides the cheapest, fastest, and safest AI execution path for every incoming request.
 
 ---
 
-## 🧠 How the Adaptive Engine Works
+## 📢 What GROWKARO Does: Ad Showcasing, Budget Optimization & Reports
 
-Both **Adaptive AI Routing (`/live-routing`)** and **Live Website Ad Display (`/live-ad-feed`)** share one real-time orchestration core ([`routing_service.py`](backend/app/services/routing_service.py), with zero-setup Vercel runtime parity in [`standalone-backend.js`](frontend/src/lib/standalone-backend.js)):
+### 1. Ad Creation & Channel Intelligence (`/ad-creation`, `/promoter-guide`)
+* **Ad Creation Studio ([`/ad-creation`](frontend/src/app/ad-creation/page.jsx)):** Generates structured campaign briefs—headlines, primary copy, CTAs, creative direction, and 2-hook A/B test plans—tailored to business category (*Loan & Finance, Food, Local Service, Fashion & Beauty, Education, Travel*), channel, and goal.
+* **8-Channel Promoter Guide ([`/promoter-guide`](frontend/src/app/promoter-guide/page.jsx)):** Compares **8 promotion platforms** (*Google Search, Facebook, Instagram, Google Display, Food Blogs/Native, TikTok, LinkedIn*) using CTR benchmarks (`0.27%`–`6.66%`) and CPC/CPM/CPL cost efficiency ([`ad-platforms.js`](frontend/src/lib/ad-platforms.js)).
 
-```mermaid
-sequenceDiagram
-    participant U as User / Live Visitor
-    participant G as Graph Planner & Bandit RL
-    participant L as Atomic BudgetLedger (Decimal)
-    participant O as Guardrailed Optimizer
+### 2. Live Ad Showcasing & Real-Time CTR Optimization (`/live-ad-feed`)
+* **Multi-Banner Showcase:** Upload **5–10 real banner creatives** (or launch **6 built-in sample banners**) directly onto a live simulated publisher feed ([`routes.py`](backend/app/api/v1/routes.py), [`page.jsx`](frontend/src/app/live-ad-feed/page.jsx)).
+* **Fair Cold-Start → Live Bandit Takeover:** Starts with unbiased round-robin A/B testing (`initial_ab_testing`) so no creative is starved early, then automatically transitions (`rl_live_optimization`) to **Thompson Sampling, UCB1, Contextual Thompson, LinUCB, ε-Greedy, or Softmax** across 4 visitor segments.
+* **Top-1 Winner & Top-3 Promotion:** Real clicks (`+1`) and skips (`0`) update posteriors live, spotlight the **#1 Winning Creative**, trigger autonomous CTR optimization sweeps ([`auto_stream_service.py`](backend/app/services/auto_stream_service.py)), and let teams click **`Auto-Promote Top 3 (85% Budget)`** (`[40%, 27%, 18%]` + `15%` exploration reserve).
 
-    U->>G: Send AI Prompt or Request Ad Banner
-    alt Adaptive AI Inference (/live-routing)
-        G->>G: ComplexityEstimator + LinUCB/CTS -> Build Custom DAG
-        G->>L: reserve_budget(init) -> Run Vision / RAG / AST Tool / Route A–D
-        G->>G: ConfidenceCheck -> Early Stop (94.33%) or Escalate (esc1 -> esc2)
-    else Live Ad Optimization (/live-ad-feed)
-        G->>G: Phase 1 Fair A/B Warmup -> Phase 2 Thompson / UCB1 / LinUCB
-        G->>L: reserve_budget() -> Display Winning Creative -> Click (+1) / Skip (0)
-    end
-    L-->>U: Settle Exact Cost & Serve Output / Live Creative
-    U->>O: Update Beta / Ridge Posteriors & Rebalance Inside [5%..75%] Bounds
-```
+### 3. Dynamic Budget Optimization & Zero-Overspend Ledger (`/budget-management`)
+* **Static Campaign Budget Planner (`₹` INR / `$` USD):** Splits any campaign budget across 6 allocation modes (`rank_weighted`, `thompson_sampling`, `ucb`, `epsilon_greedy`, `softmax`, `traditional_ab`) in [`dataset_service.py`](backend/app/services/dataset_service.py).
+* **Live Atomic Budget Controller:** Enforces `total_budget`, `daily_budget`, `per_request_cost_limit`, and `per_route_caps` using `Decimal` (`NUMERIC(14, 6)`) double-entry **`BudgetLedger`** reservations (`reserve_budget()` → `settle_budget()`), `[5%..75%]` concentration bounds, `20%` step damping, manual overrides, and **1-click version rollback** ([`budget_optimizer.py`](backend/app/ml/budget_optimizer.py), [`budget_service.py`](backend/app/services/budget_service.py)).
 
-### Core Capabilities
-
-* **Dynamic Computational Graph (`/live-routing`):** Routes easy queries directly to a fast small model (`~120 ms`), moderate queries through TF-IDF RAG + safe AST math/ROI tools + medium model (`~600 ms`), and high-risk or visual queries through Vision + RAG + Reasoning + Verifier (`~2.5 s`) with confidence-gated auto-escalation ([`graph_planner.py`](backend/app/ml/graph_planner.py), [`tools.py`](backend/app/ml/tools.py)).
-* **Live Ad Optimization & Promotion (`/live-ad-feed`):** Upload **5–10 ad banners** (or load 6 built-in creatives), run unbiased Phase 1 A/B warmup → Phase 2 RL across 4 visitor segments, spotlight the **#1 Winner**, and trigger 1-click **`Auto-Promote Top 3 (85% Budget)`** (`[40%, 27%, 18%]`).
-* **Offline Lab & GrowScore (`/results`, `/optimization`):** Validate `{0, 1}` CSV/XLSX logs, replay `10,000 × 10` historical campaigns, inspect **GrowScore (`300–900`)** owner recommendations, and simulate 5 RL models side-by-side.
-* **Guardrailed Budget Engine & Exports (`/budget-management`):** Enforces `Decimal` (`NUMERIC(14, 6)`) total, daily, and per-route caps with `[5%..75%]` bounds, `20%` step damping, **version rollback**, static `₹`/`$` 6-mode splits, and **`.pdf` / `.docx` / `.tsv`** audit report downloads.
-
----
-
-## 📸 Product Walkthrough
+### 4. Offline Dataset Replay, GrowScore & Report Creation (`/results`, `/optimization`)
+* **CSV/XLSX Diagnostics & GrowScore (`300–900`):** Validates binary `{0, 1}` click sheets, supports manual ad entry or 1-click **`10,000 × 10` dataset replay**, translates CTR/confidence into plain-English **GrowScore (`300–900`)** recommendations, and compares 5 RL algorithms against Equal A/B testing.
+* **Automated Export Reports:** Generates downloadable **`.pdf` (ReportLab)**, **`.docx` (python-docx)** (with Top-3 promotion tables and CTR sweep history), and **`.tsv`** impression-level audit files ([`experiments.py`](backend/app/api/v1/experiments.py#L480-L678)), plus printable browser summaries ([`report.js`](frontend/src/lib/report.js)).
 
 <table>
   <tr>
     <td width="50%">
-      <img src="docs/screenshots/SS1_LiveRouting_AutoEscalation.png" alt="Live AI Computational Graph & Auto-Escalation" />
-      <p align="center"><b>1. Adaptive AI Graph (<code>/live-routing</code>)</b><br><sub>Dynamic DAG execution with Complexity Estimator, Confidence Gate & atomic multi-hop escalation.</sub></p>
+      <img src="docs/screenshots/SS2_LiveAdFeed_CTR_Rebalance.png" alt="Live Ad Feed & CTR Optimization" />
+      <p align="center"><b>Live Ad Showcasing (<code>/live-ad-feed</code>)</b><br><sub>Dynamic banner selection, visitor click feedback & automated CTR sweeps.</sub></p>
     </td>
     <td width="50%">
-      <img src="docs/screenshots/SS2_LiveAdFeed_CTR_Rebalance.png" alt="Live Ad Display & CTR Rebalance" />
-      <p align="center"><b>2. Live Ad Display & CTR Engine (<code>/live-ad-feed</code>)</b><br><sub>Real-time creative ranking, visitor click feedback & automated CTR sweeps.</sub></p>
+      <img src="docs/screenshots/SS4_Top1_Winner_And_Top3_Promotion.png" alt="Top-1 Winner & Top-3 Promotion" />
+      <p align="center"><b>Top-1 Spotlight &amp; Top-3 85% Promotion</b><br><sub>Concentrates budget on the top 3 ads while keeping 15% exploration.</sub></p>
     </td>
   </tr>
   <tr>
     <td width="50%">
-      <img src="docs/screenshots/SS4_Top1_Winner_And_Top3_Promotion.png" alt="Top-1 Winner Spotlight & Top-3 Promotion" />
-      <p align="center"><b>3. Top-1 Spotlight & Top-3 85% Promotion</b><br><sub>Concentrates spend on winning banners while preserving a 15% exploration floor.</sub></p>
+      <img src="docs/screenshots/SS3_Optimization_RL_Benchmark.png" alt="RL vs A/B Benchmark" />
+      <p align="center"><b>Offline RL Replay (<code>/optimization</code>)</b><br><sub>Thompson Sampling, UCB1, ε-Greedy &amp; Softmax vs. static A/B testing.</sub></p>
     </td>
     <td width="50%">
-      <img src="docs/screenshots/SS3_Optimization_RL_Benchmark.png" alt="Multi-Model RL vs A/B Benchmark" />
-      <p align="center"><b>4. Multi-Model RL Lab (<code>/optimization</code>)</b><br><sub>Side-by-side Thompson Sampling, UCB1, ε-Greedy & Softmax vs. Equal A/B testing.</sub></p>
+      <img src="docs/chart_cocacola_case_study.png" alt="Coca-Cola 10-Ad Case Study" />
+      <p align="center"><b>Coca-Cola 10-Ad Campaign Walkthrough</b><br><sub>Phase 1 equal test → Phase 2 Thompson Sampling shifting 85% to Top 3.</sub></p>
     </td>
   </tr>
 </table>
 
-### 🥤 Case Study: Coca-Cola 10-Ad Campaign
-When **10 creatives (`Ad 1`–`Ad 10`)** compete for budget, equal A/B burns `70%` of impressions on underperformers (`12.51%` CTR). Moving from Phase 1 warmup into **Thompson Sampling + Top-3 85% promotion** concentrates spend on winning creatives (`26.17%` balanced suite CTR, `78` regret vs. `1,444`).
+---
 
-![Coca-Cola 10-Ad Optimization Case Study](docs/chart_cocacola_case_study.png)
+## 🧠 How NeuroRoute Adaptive AI Inference Is Implemented
+
+Inside the same platform (`/live-routing`), **NeuroRoute** applies our adaptive routing and atomic budget architecture to **AI inference execution**—replacing static single-model pipelines with a **6-stage dynamic computational graph** ([`graph_planner.py`](backend/app/ml/graph_planner.py), [`graph_executor_service.py`](backend/app/services/graph_executor_service.py)):
+
+```mermaid
+flowchart LR
+    A[Incoming Prompt + Context] --> B[1. ComplexityEstimator]
+    B -->|Score, Risk, Modalities & Budget Cap| C[2. ComputationalGraphPlanner + Contextual RL]
+    C -->|Easy < 0.35| D1[Route A: Small Model ~120 ms]
+    C -->|Moderate < 0.70| D2[TF-IDF RAG + Safe AST/ROI Tool + Route B ~600 ms]
+    C -->|High-Risk / Visual >= 0.70| D3[Visual Encoder + RAG + Tool + Route C + Verifier ~2.5 s]
+    D1 --> E[3. Atomic Budget Reserve & Execute]
+    D2 --> E
+    D3 --> E
+    E --> F{4. ConfidenceCheck}
+    F -->|confidence >= threshold: 94.33%| G[Early Termination]
+    F -->|confidence < threshold: 5.67%| H[Atomic Hop Reserve esc1/esc2 & Escalate Tier]
+    H --> F
+```
+
+### How Each Stage Maps to Our Codebase
+
+* **Complexity & Risk Estimation ([`ComplexityEstimator`](backend/app/ml/graph_planner.py#L76-L170)):** Evaluates prompt difficulty, domain risk (`finance`, `medical`, `legal`, `security`, `compliance`, `math`), visual modality requests (`vision` / `image`), knowledge retrieval cues (`needs_retrieval`), and arithmetic/ROI patterns (`needs_tool`), assigning a per-query budget slice (`$0.005` easy, `$0.025` moderate, `$0.08` high-risk).
+* **Dynamic Model, RAG, Vision, Tool & Verifier Graph ([`ComputationalGraphPlanner`](backend/app/ml/graph_planner.py#L173-L300)):** Dynamically wires only the required nodes for that input:
+  * **4 Model Tiers (`Route A–D`):** Fast Small (`route-a-small`), RAG-Grounded Medium (`route-b-rag`), Deep Reasoning (`route-c-reasoning`), and Cross-Verified (`route-d-verified`).
+  * **Conditional Components:** **Visual Encoder** (`VisualProcessor`), **TF-IDF Cosine Knowledge Retriever** (`retrieve_rag_context` in [`inference_service.py`](backend/app/services/inference_service.py)), **Safe AST Math & ROI Calculator** ([`tools.py`](backend/app/ml/tools.py) — zero `eval()`), and **Cross-Verifier** (`VerifierModel` + optional `reference_answer` overlap check).
+* **Confidence Estimation & Auto-Escalation ([`estimate_execution_confidence`](backend/app/ml/graph_planner.py#L303-L336)):** Scores output confidence (`0.05–0.99`) across model-complexity alignment, RAG grounding, tool execution, and verifier checks. Queries meeting the threshold **stop early** (`94.33%` of benchmark runs); low-confidence runs atomically reserve incremental budget (`esc1` → `esc2`) and escalate up the model hierarchy (`small → medium → reasoning → verifier`) until satisfied or capped.
+* **Cost/Latency Tracking & Circuit Breakers:** Every hop settles exact `Decimal` token costs, records latency & execution traces in `graph_execution_traces`, and opens a `30s` circuit breaker after `3` consecutive provider failures.
+
+<p align="center">
+  <img src="docs/screenshots/SS1_LiveRouting_AutoEscalation.png" alt="NeuroRoute Live Computational Graph & Auto-Escalation UI" width="85%" />
+  <br><sub><b>Live AI Computational Graph Console (<code>/live-routing</code>):</b> Per-hop execution trace, quality gate reward, confidence check &amp; automatic escalation.</sub>
+</p>
 
 ---
 
-## 📈 Measured Results
+## 🔬 Reinforcement Learning & Optimization Architecture
 
-All benchmarks are reproducible via [`run_benchmarks.py`](experiments/benchmarks/run_benchmarks.py) ([`latest_benchmark_results.json`](experiments/benchmarks/latest_benchmark_results.json)).
+Both **GrowKaro Ad Selection** and **NeuroRoute Model Routing** run on a unified online learning and budget optimization core:
+
+### 1. Multi-Armed & Contextual Bandit Suite (`backend/app/ml/`)
+* **Thompson Sampling ([`thompson_sampling.py`](backend/app/ml/thompson_sampling.py)):** Maintains conjugate `Beta(α, β)` posteriors for binary CTR (`{0, 1}`) and Normal-Inverse-Gamma (`GaussianArmPosterior`) posteriors for continuous multi-objective rewards.
+* **Contextual Bandits — LinUCB & Contextual Thompson Sampling ([`contextual_bandit.py`](backend/app/ml/contextual_bandit.py)):** Projects incoming queries and visitor segments into a normalized **10-D feature vector** (`bias`, `query_length_norm`, `complexity_estimate`, `requires_retrieval`, `requires_tool`, `reasoning_difficulty`, `latency_urgency`, `budget_headroom`, `domain_fit`, `availability_ratio`), updating per-route ridge matrices (`A`, `b` and `B`, `f`) online.
+* **UCB1, ε-Greedy & Softmax ([`ucb.py`](backend/app/ml/ucb.py), [`simulation.py`](backend/app/ml/simulation.py)):** Deterministic upper-confidence exploration (`mean + sqrt(1.5·ln(t)/n)`), `10%` ε-exploration, and Boltzmann temperature scaling ($\tau = 0.15$).
+
+### 2. Quality-Gated Multi-Objective Reward ([`reward_model.py`](backend/app/ml/reward_model.py))
+
+$$R = w_q \cdot \text{Quality} - w_l \cdot \frac{\text{Latency}}{L_{\max}} - w_c \cdot \frac{\text{Cost}}{C_{\max}} - w_f \cdot \mathbb{1}_{\text{fail}}$$
+
+If `Quality < quality_threshold` or execution fails, a safety penalty clamps reward strictly negative so cheap, broken responses can never hijack the bandit.
+
+### 3. Guardrailed Budget Allocation ([`budget_optimizer.py`](backend/app/ml/budget_optimizer.py))
+Separates **reward estimation** (`BanditState`) from **traffic/spend shifting** (`BudgetAllocationOptimizer`) using cost-aware softmax scoring, water-filling simplex projection onto `[5% floor .. 75% cap]`, `20%` max step damping per checkpoint, and exact `Decimal("100.0000")` normalization.
+
+---
+
+## 📈 Measured Benchmarks
+
+Reproducible via [`run_benchmarks.py`](experiments/benchmarks/run_benchmarks.py) ([`latest_benchmark_results.json`](experiments/benchmarks/latest_benchmark_results.json)).
 
 ### 1. Self-Optimizing Computational Graph vs. Fixed Pipelines (`300` Mixed Queries, `$3.00` Cap)
 
@@ -122,6 +152,8 @@ All benchmarks are reproducible via [`run_benchmarks.py`](experiments/benchmarks
 | `fixed_medium_rag` | `0.8359` | `600.0 ms` | `$1.4100` | `100.0%` | `47.0%` | `138.08` |
 | `fixed_large_verified` | `0.4805` | `1282.35 ms` | `$2.9835` | `51.0%` | `99.45%` *(exhausted)* | `-61.15` |
 | **`neuroroute_self_optimizing_graph`** | **`0.9034`** | `811.83 ms` | `$2.0318` | **`100.0%`** | `67.73%` | **`145.36 (+5.27% Lift)`** |
+
+> Fixed large+verified models exhaust the `$3.00` cap halfway through (`51%`). **NeuroRoute** completes **`100%`** of queries at higher quality (`0.9034`), early-terminating **`94.33%`** cleanly and escalating only **`5.67%`**.
 
 ### 2. Historical Ad CTR Replay (`10,000 × 10` Matrix — [`advertisement_ctr_binary.csv`](experiments/datasets/advertisement_ctr_binary.csv))
 
@@ -134,7 +166,7 @@ All benchmarks are reproducible via [`run_benchmarks.py`](experiments/benchmarks
 | **Random / Fixed Baseline** | `18.17%` / `17.03%` | `1,817` / `1,703` | `4,382` / `4,496` | `Ad 5` / `Ad 1` | — |
 
 <details>
-<summary><b>📊 Expand Additional Suites: 6-Strategy AI Routing (`400` Queries) & Balanced UI Ad Suite (`+109.2%` Lift)</b></summary>
+<summary><b>📊 Expand Additional Benchmarks: 6-Strategy AI Inference Routing (`400` Queries) & Balanced UI Ad Suite (`+109.2%` Lift)</b></summary>
 
 #### 6-Strategy AI Inference Routing (`400` Queries, `$5.00` Cap)
 | Strategy | Avg Quality | Avg Latency | Total Cost | Success Rate | Cumulative Reward | Regret |
@@ -160,14 +192,14 @@ All benchmarks are reproducible via [`run_benchmarks.py`](experiments/benchmarks
 
 ---
 
-## 🧩 Architecture & Stack
+## 🧩 System Architecture & Stack
 
 ![Full-Stack System & Cloud Deployment Architecture](docs/architecture_system_stack.png)
 
-* **Frontend (`14` App Routes):** Next.js 15, React 19, Tailwind CSS, Recharts, GSAP, Framer Motion, Lucide Icons — including `/live-routing`, `/live-ad-feed`, `/budget-management`, `/results`, `/optimization`, `/dashboard`, `/analytics`, `/ad-creation`, `/promoter-guide`, `/admin`
-* **Backend (`47` HTTP Endpoints · `9` ML Modules · `12` Services):** FastAPI, SQLAlchemy (`Decimal`), NumPy, SciPy, Pandas, OpenPyXL, ReportLab (PDF), python-docx (Word)
-* **Database & Security:** Supabase PostgreSQL (**18 RLS-isolated tables**, **7 Realtime channels**, atomic row-locking PL/pgSQL functions) + SQLite WAL local dev fallback; dual JWT auth, SHA-256 prompt hashing, sliding-window rate limiting, and `3`-failure `30s` circuit breakers
-* **Provider & Serverless Modes:** Runs deterministically with `NEUROROUTE_PROVIDER_MODE=mock` by default (switch to `live` for OpenAI/Gemini), and mirrors the runtime in [`standalone-backend.js`](frontend/src/lib/standalone-backend.js) when deployed on Vercel without an external API server
+* **Frontend (`14` App Routes):** Next.js 15, React 19, Tailwind CSS, Recharts, GSAP, Framer Motion, Lucide Icons (`/live-ad-feed`, `/live-routing`, `/budget-management`, `/results`, `/optimization`, `/dashboard`, `/analytics`, `/ad-creation`, `/promoter-guide`, `/admin`)
+* **Backend (`47` HTTP Endpoints · `9` ML Modules · `12` Services):** Python, FastAPI, SQLAlchemy (`Decimal`), NumPy, SciPy, Pandas, OpenPyXL, ReportLab (PDF), python-docx (Word)
+* **Database & Security:** Supabase PostgreSQL (**18 RLS-isolated tables**, **7 Realtime channels**, atomic row-locking PL/pgSQL RPCs) + SQLite WAL dev fallback; dual JWT auth (Supabase + HS256/`bcrypt`), SHA-256 prompt hashing, sliding-window rate limiter, and `17/17` passing automated `pytest` tests
+* **Deployment & Provider Modes:** Configurable between `NEUROROUTE_PROVIDER_MODE=mock` (deterministic zero-cost demos) and `live` (OpenAI / Gemini); Vercel includes a serverless browser runtime ([`standalone-backend.js`](frontend/src/lib/standalone-backend.js)) when `BACKEND_API_URL` is unset
 
 <details>
 <summary><b>🗄️ Expand 18-Table Multi-Tenant PostgreSQL ER Diagram & Repo Map</b></summary>
@@ -217,7 +249,7 @@ NeuroRoute/
 Copy [`.env.example`](.env.example) to `backend/.env` and [`frontend/.env.example`](frontend/.env.example) to `frontend/.env.local`.
 
 ```bash
-# Option 1: Full stack via Docker Compose
+# Option 1: Docker Compose
 docker compose up --build -d
 
 # Option 2: Run locally
