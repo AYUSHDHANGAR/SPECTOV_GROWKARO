@@ -5,7 +5,7 @@
 
 <p>
   <a href="https://spectov-growkaro.vercel.app"><b>🌐 Live App</b></a> ·
-  <a href="https://youtu.be/ifkpT6BM7SE?si=fpcVVv2yUo0J3Rxv"><b>🎥 2-Min Demo Video</b></a> ·
+  <a href="https://youtu.be/ifkpT6BM7SE?si=fpcVVv2yUo0J3Rxv"><b>🎥 5-Min Demo Video</b></a> ·
   <a href="docs/GROWKARO_NeuroRoute_Pitch_Deck.pptx"><b>📊 Pitch Deck (10 Slides)</b></a>
 </p>
 <p>
